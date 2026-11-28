@@ -6,19 +6,19 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/app"
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/config"
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/database"
+	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/router"
 )
 
 func main() {
-	// 1. Membaca konfigurasi aplikasi.
+	// 1. Membaca konfigurasi.
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	// 2. Membuat satu connection pool MySQL untuk seluruh aplikasi.
+	// 2. Menghubungkan aplikasi ke MySQL.
 	db, err := database.Connect(cfg)
 	if err != nil {
 		log.Fatal(err)
@@ -27,16 +27,13 @@ func main() {
 
 	log.Println("Koneksi database berhasil.")
 
-	// 3. Menyerahkan inisialisasi renderer dan router ke internal/app.
-	application, err := app.New(db)
-	if err != nil {
-		log.Fatalf("Gagal menyiapkan aplikasi: %v", err)
-	}
+	// 3. Menyiapkan router.
+	mux := router.New(db)
 
 	// 4. Menjalankan HTTP server.
 	server := &http.Server{
 		Addr:              ":" + cfg.AppPort,
-		Handler:           application.Handler,
+		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
