@@ -25,12 +25,12 @@ const layoutTanggalSQL = "2006-01-02"
 func keMilli(x float64) int64 { return int64(math.Round(x * 1000)) }
 
 // Tes integrasi memakai database sungguhan. Hanya berjalan jika ASW_INTEGRASI=1
-// dan DB_NAME berakhiran _test, supaya data asli tidak tersentuh.
+// (ASW = Apotek Sumber Waras) dan DB_NAME berakhiran _test, supaya data asli aman.
 
 func bukaDBUji(t *testing.T) *sql.DB {
 	t.Helper()
 	if os.Getenv("ASW_INTEGRASI") != "1" {
-		t.Skip("tes integrasi dilewati (set ASW_INTEGRASI=1 dan DB_NAME berakhiran _test)")
+		t.Skip("tes integrasi dilewati (set ASW_INTEGRASI=1; ASW = Apotek Sumber Waras, dan DB_NAME berakhiran _test)")
 	}
 
 	// .env dibaca dari akar proyek. Variabel yang sudah diset di terminal
@@ -700,5 +700,46 @@ func TestIntegrasi_BatasKedaluwarsaSatuBulan(t *testing.T) {
 	}
 	if stok != 25 {
 		t.Fatalf("stok tersedia %v, seharusnya 25 (batch tepat satu bulan tidak boleh dijual)", stok)
+	}
+}
+
+func TestIntegrasi_CariObatHanyaYangBolehDijual(t *testing.T) {
+	db := bukaDBUji(t)
+	f := buatFixture(t, db)
+	ctx := context.Background()
+	terima := time.Now().AddDate(0, 0, -3)
+	kata := "UJI" + f.sufiks
+
+	// Seluruh batch masih dalam batas satu bulan (tepat satu bulan tidak boleh
+	// dijual), jadi obat ini tidak boleh muncul di halaman kasir.
+	var batas string
+	if err := f.db.QueryRow(
+		`SELECT DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-%d')`,
+	).Scan(&batas); err != nil {
+		t.Fatal(err)
+	}
+	f.tambahLapisan(t, "BATAS", batas, "AKTIF", 10, 500, terima)
+
+	daftar, err := f.svc.CariObat(ctx, kata)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(daftar) != 0 {
+		t.Fatalf("obat tanpa stok boleh dijual seharusnya tidak tampil, dapat %d baris", len(daftar))
+	}
+
+	// Satu lapisan yang boleh dijual membuat obat muncul lagi, dan stoknya
+	// hanya menghitung lapisan tersebut.
+	f.tambahLapisan(t, "AMAN", tglKedaluwarsa(1, 1), "AKTIF", 7, 500, terima)
+
+	daftar, err = f.svc.CariObat(ctx, kata)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(daftar) != 1 {
+		t.Fatalf("obat dengan stok boleh dijual seharusnya tampil, dapat %d baris", len(daftar))
+	}
+	if daftar[0].StokTersedia != 7 {
+		t.Fatalf("stok tersedia %v, seharusnya 7", daftar[0].StokTersedia)
 	}
 }

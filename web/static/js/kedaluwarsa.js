@@ -33,6 +33,7 @@
 
   const layerById = new Map();
   let currentDetail = null;
+  let totalBatch = 0;
 
   function expiryBadge(status) {
     const info = statusMap[status] || { label: status || '-', cls: '' };
@@ -65,23 +66,28 @@
     if (!rowsBody) return;
     rowsBody.innerHTML = '<tr><td colspan="6" class="muted">Memuat data...</td></tr>';
     try {
-      const hasil = await api('/gudang/persediaan?status=BERMASALAH&page=1&per_page=100');
+      const hasil = await api('/gudang/persediaan?semua=1&page=1&per_page=100');
       const daftar = hasil.data || [];
+      totalBatch = Number(hasil.meta?.total || daftar.length);
       rowsBody.innerHTML = daftar.length ? daftar.map(item => {
         const blocked = item.status_jual === 'DIBLOKIR';
-        return `<tr data-search="${esc(`${item.nama_obat} ${item.kode_obat} ${item.no_batch}`)}" data-status="${esc(item.status_jual)}">
+        const problematic = ['KEDALUWARSA', 'MENDEKATI_KEDALUWARSA', 'DIBLOKIR'].includes(item.status_jual);
+        const hasStock = Number(item.total_stok) > 0;
+        const treatment = problematic && hasStock
+          ? `<button class="btn btn-primary btn-xs" type="button" data-treatment-batch="${item.batch_id}">Tindak Lanjut</button>`
+          : '';
+        const block = blocked
+          ? '<button class="btn btn-muted btn-xs" type="button" disabled>Terblokir</button>'
+          : (hasStock ? `<button class="btn btn-outline btn-xs" type="button" data-block-batch="${item.batch_id}">Blokir</button>` : '');
+        return `<tr data-search="${esc(`${item.nama_obat} ${item.kode_obat} ${item.no_batch}`)}" data-status="${esc(item.status_jual)}" data-stock="${Number(item.total_stok)}">
           <td><strong>${esc(item.nama_obat)}</strong><small>${esc(item.kode_obat)} · ${esc(item.satuan_dasar)}</small></td>
           <td><span class="expiry-batch">${esc(item.no_batch)}</span></td>
           <td class="${item.status_jual === 'KEDALUWARSA' ? 'negative' : item.status_jual === 'MENDEKATI_KEDALUWARSA' ? 'amber-text' : ''}"><strong>${tanggal(item.tgl_kadaluarsa)}</strong><small>${daysText(item.tgl_kadaluarsa)}</small></td>
           <td>${expiryBadge(item.status_jual)}</td>
           <td><strong>${angka(item.total_stok)} ${esc(item.satuan_dasar)}</strong></td>
-          <td>
-            <button class="btn btn-primary btn-xs" type="button" data-treatment-batch="${item.batch_id}">Tindak Lanjut</button>
-            ${blocked ? '<button class="btn btn-muted btn-xs" type="button" disabled>Terblokir</button>' : `<button class="btn btn-outline btn-xs" type="button" data-block-batch="${item.batch_id}">Blokir</button>`}
-          </td>
+          <td>${treatment}${block}</td>
         </tr>`;
-      }).join('') : '<tr><td colspan="6" class="muted">Tidak ada batch bermasalah.</td></tr>';
-      if (listNote) listNote.textContent = `Menampilkan ${daftar.length} dari ${hasil.meta?.total || daftar.length} batch`;
+      }).join('') : '<tr><td colspan="6" class="muted">Tidak ada batch.</td></tr>';
       filterRows();
     } catch (err) {
       rowsBody.innerHTML = `<tr><td colspan="6" class="muted">${esc(err.message)}</td></tr>`;
@@ -202,11 +208,19 @@
   function filterRows() {
     if (!rowsBody) return;
     const query = (searchInput?.value || '').toLowerCase().trim();
-    const status = statusFilter?.value || '';
-    rowsBody.querySelectorAll('tr[data-search]').forEach(row => {
+    const status = statusFilter?.value || 'BERMASALAH';
+    const problematic = ['KEDALUWARSA', 'MENDEKATI_KEDALUWARSA', 'DIBLOKIR'];
+    const rows = [...rowsBody.querySelectorAll('tr[data-search]')];
+    let visible = 0;
+    rows.forEach(row => {
       const haystack = `${row.dataset.search || ''} ${row.textContent}`.toLowerCase();
-      row.hidden = !(haystack.includes(query) && (!status || row.dataset.status === status));
+      const hasStock = Number(row.dataset.stock || 0) > 0;
+      const statusMatch = status === 'SEMUA'
+        || (status === 'BERMASALAH' ? problematic.includes(row.dataset.status) && hasStock : row.dataset.status === status);
+      row.hidden = !(haystack.includes(query) && statusMatch);
+      if (!row.hidden) visible += 1;
     });
+    if (listNote) listNote.textContent = `Menampilkan ${visible} dari ${totalBatch} batch`;
   }
 
   treatmentLayer?.addEventListener('change', updateLayer);

@@ -14,3 +14,71 @@ a.report-tab{text-decoration:none}
 .report-pagination a.report-page-btn{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:1px solid #e5e8ee;border-radius:8px;background:#fff;color:#344054;font-size:11px;text-decoration:none}
 .report-toolbar input[type=date]{border:0;background:transparent;font-size:11px;color:#344054;outline:0}
 .report-layer-panel p{margin:0 0 8px;color:#b42318;font-size:11px}
+
+/* ==== Palet Apotek Sumber Waras ==== */
+body:has(.report-page){--page-bg:#fff8f6;--border:#f0e4e0;--border-strong:#ead6d1;--text:#241916;--text-soft:#55433f;--text-muted:#87726e;--primary:#ff9a86;background:#fff8f6}
+.report-page .page-heading h1{color:var(--text)}
+.report-page .page-heading p{color:var(--text-soft)}
+.report-tabs{border-bottom-color:var(--border)}
+.report-tab{color:var(--text-muted)}
+.report-tab:hover{color:var(--primary-dark)}
+.report-tab.is-active{color:var(--primary-dark);border-bottom-color:var(--primary)}
+.report-page .panel{border-color:var(--border);box-shadow:0 1px 3px rgba(58,46,43,.04)}
+.report-toolbar{border-bottom-color:var(--border)}
+.report-toolbar .search-box,.report-toolbar .control{border-color:var(--border-strong);background:#fff}
+.report-toolbar .search-box{color:var(--text-muted)}
+.report-apply{background:var(--primary);border:1px solid var(--primary);color:#fff;border-radius:10px;box-shadow:0 3px 9px rgba(224,125,107,.18)}
+.report-apply:hover{background:#f48673;border-color:#f48673}
+.report-export{border-color:var(--border-strong);color:var(--primary-dark);background:#fff}
+.report-export:hover{background:#fff5f2}
+.report-table th{background:#fff8f6;color:var(--text-soft);border-bottom:1px solid var(--border)}
+.report-table td{border-top-color:var(--border);color:var(--text-soft)}
+.report-table td small{color:var(--text-muted)}
+.report-expand{color:var(--text-muted)}
+.report-expand:hover,.report-expand.is-open{background:#fff0eb;color:var(--primary-dark)}
+.report-layer-row td{background:#fffdfc}
+.report-layer-panel{border-color:var(--border);background:#fff}
+.report-layer-panel>div strong,.report-layer-panel>strong{color:var(--text)}
+.report-layer-panel>div span{color:var(--text-muted)}
+.report-layer-panel th{background:#fff8f6;color:var(--text-soft)}
+.report-layer-panel td{border-top-color:var(--border)}
+.report-pagination{color:var(--text-muted)}
+.report-pagination strong{color:var(--text)}
+.report-pagination button,.report-pagination a.report-page-btn{border-color:var(--border-strong);color:var(--text-soft);background:#fff}
+.report-pagination button.current{background:var(--primary);border-color:var(--primary);color:#fff}
+.report-pagination button:disabled{color:#cbbcb7}
+.report-kpi-grid .panel{border-color:var(--border)}
+.report-kpi-grid small{color:var(--text-muted)}
+.report-kpi-grid strong{color:var(--text)}
+.report-kpi-grid span{color:var(--text-muted)}
+.report-margin{border-color:#a9e9c8;background:#effcf5;color:#00875e!important}
+.report-kpi-row small,.report-kpi-row p{color:var(--text-muted)}
+.report-kpi-row strong{color:var(--text)}
+.loss-summary{background:#fff}
+.loss-icon{background:#fff0eb;color:var(--primary-dark)}
+.loss-summary small{color:var(--text-muted)}
+.loss-summary strong{color:var(--red)}
+.loss-summary p{color:var(--text-muted)}
+.loss-count{border-color:#ffd1c5;background:#fff8f6;color:var(--primary-dark)}
+.report-alert{border-color:#f6cfcf;background:var(--red-soft);color:var(--red)}
+.report-layer-panel p{color:var(--red)}
+.report-toolbar input[type=date]{color:var(--text-soft)}
+.green-text{color:var(--green)!important}
+.red-text{color:var(--red)!important}
+.amber-text{color:var(--amber)!important}
+.report-page .batch-status{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap}
+.report-page .batch-status.active{color:#03986d;border-color:#99e9cc;background:#effcf6}
+.report-page .batch-status.warning{color:#b86c00;border-color:#ffd36e;background:#fff9e8}
+.report-page .batch-status.blocked{color:#d43c3c;border-color:#ffc2c6;background:#fff4f4}
+.report-page .batch-status.expired{color:#a60b36;border-color:#ff9db0;background:#ffecef}
+
+.report-page,.report-page *{font-family:'Poppins',Arial,sans-serif}
+.report-export{border-color:var(--primary);color:var(--primary-dark)}
+.report-export:hover{background:#fff5f2;border-color:var(--primary)}
+
+.report-page svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.report-tab svg{width:15px;height:15px}
+.report-page .search-box svg{width:14px;height:14px;color:var(--text-muted)}
+.loss-icon svg{width:22px;height:22px;stroke-width:1.9}
+.report-expand svg{width:15px;height:15px;transition:transform .18s ease}
+.report-expand.is-open svg{transform:rotate(180deg)}

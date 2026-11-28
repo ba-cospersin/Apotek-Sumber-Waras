@@ -43,10 +43,11 @@ type UsersPage struct {
 // Kode pesan sukses pada query ?ok=. Pesan dipetakan di server agar teks
 // tidak bisa dipalsukan lewat URL.
 var noticeMessages = map[string]string{
-	"dibuat":        "Pengguna berhasil ditambahkan.",
-	"diubah":        "Data pengguna berhasil diubah.",
-	"diaktifkan":    "Akun berhasil diaktifkan.",
-	"dinonaktifkan": "Akun berhasil dinonaktifkan.",
+	"dibuat":          "Pengguna berhasil ditambahkan.",
+	"diubah":          "Data pengguna berhasil diubah.",
+	"password-diubah": "Password pengguna berhasil diperbarui. Pengguna harus login ulang.",
+	"diaktifkan":      "Akun berhasil diaktifkan.",
+	"dinonaktifkan":   "Akun berhasil dinonaktifkan.",
 }
 
 type UserHandler struct {
@@ -112,9 +113,11 @@ func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
 		Email: r.PostFormValue("email"),
 		Role:  r.PostFormValue("role"),
 	}
+	password := r.PostFormValue("password")
 
 	err := h.Svc.Update(r.Context(), id, UpdateUserInput{
 		Nama: form.Nama, Email: form.Email, Role: form.Role,
+		Password: password,
 	})
 	if err != nil {
 		status, msg := userErrorStatus(err)
@@ -123,7 +126,11 @@ func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, usersPath+"?ok=diubah", http.StatusSeeOther)
+	notice := "diubah"
+	if password != "" {
+		notice = "password-diubah"
+	}
+	http.Redirect(w, r, usersPath+"?ok="+notice, http.StatusSeeOther)
 }
 
 // SetStatus mengaktifkan atau menonaktifkan akun

@@ -24,17 +24,29 @@ func escapeLike(s string) string {
 }
 
 // CariObat mencari obat aktif berdasarkan nama atau kode,
-// beserta satuan jual yang aktif. Stok belum diisi di sini.
-func (r *Repository) CariObat(ctx context.Context, kata string, limit int) ([]Obat, error) {
+// beserta satuan jual yang aktif. Hanya obat yang memiliki minimal satu
+// lapisan boleh dijual yang dikembalikan; obat dengan seluruh batch
+// diblokir atau mendekati kedaluwarsa tidak ditampilkan ke kasir.
+// Stok belum diisi di sini.
+func (r *Repository) CariObat(
+	ctx context.Context, kata string, limit int, hariIni time.Time,
+) ([]Obat, error) {
 	pola := "%" + escapeLike(kata) + "%"
 
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, kode, nama, satuan_dasar
 		   FROM medicines
 		  WHERE is_active = 1 AND (nama LIKE ? OR kode LIKE ?)
+		    AND EXISTS (
+		      SELECT 1
+		        FROM batch_receipts br
+		        JOIN batches b ON b.id = br.batch_id
+		       WHERE b.medicine_id = medicines.id
+		         AND `+kondisiBolehDijual+`
+		    )
 		  ORDER BY nama
 		  LIMIT ?`,
-		pola, pola, limit,
+		pola, pola, hariIni.Format(layoutTanggalSQL), limit,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("gagal mencari obat: %w", err)

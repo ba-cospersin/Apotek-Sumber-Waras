@@ -9,10 +9,10 @@
   </div>
 
   <section class="panel expiry-list-panel">
-    <div class="section-title"><div class="expiry-heading"><span class="expiry-red-dot"></span><h2>Daftar Batch Bermasalah</h2></div><span class="muted" id="expiry-list-note">Memuat data...</span></div>
+    <div class="section-title"><div class="expiry-heading"><span class="expiry-red-dot"></span><h2>Daftar Batch</h2></div><span class="muted" id="expiry-list-note">Memuat data...</span></div>
     <div class="toolbar expiry-toolbar">
       <label class="search-box"><span>⌕</span><input type="search" id="expiry-search" placeholder="Cari nama obat atau no. batch..." autocomplete="off"></label>
-      <select class="control" id="expiry-status"><option value="">Semua Status Masalah</option><option value="KEDALUWARSA">Kedaluwarsa</option><option value="MENDEKATI_KEDALUWARSA">Mendekati Batas Jual</option><option value="DIBLOKIR">Batch Diblokir</option></select>
+      <select class="control" id="expiry-status"><option value="BERMASALAH" selected>Batch Bermasalah</option><option value="SEMUA">Semua Batch</option><option value="BOLEH_DIJUAL">Boleh Dijual</option><option value="KEDALUWARSA">Kedaluwarsa</option><option value="MENDEKATI_KEDALUWARSA">Mendekati Batas Jual</option><option value="DIBLOKIR">Batch Diblokir</option></select>
       <button class="btn btn-primary" type="button" id="expiry-apply">Terapkan</button>
     </div>
     <div class="table-wrap expiry-table-wrap"><table class="data-table expiry-main-table" id="expiry-table"><thead><tr><th>Obat</th><th>No. Batch</th><th>Tgl Kedaluwarsa</th><th>Status</th><th>Sisa Stok</th><th>Aksi</th></tr></thead><tbody id="expiry-rows"></tbody></table></div>

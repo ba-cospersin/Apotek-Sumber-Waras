@@ -197,6 +197,10 @@
           <div><span>Qty Fisik</span><strong>${angka(detail.qty_fisik)} ${esc(detail.satuan_dasar)}</strong></div>
           <div><span>Petugas</span><strong>${esc(detail.dicatat_oleh)}</strong></div>
         </div>
+        <div class="opname-detail-note-box">
+          <strong>Catatan Pemeriksaan</strong>
+          <p>${esc(detail.catatan || 'Tidak ada catatan pemeriksaan.')}</p>
+        </div>
         <div class="table-wrap"><table class="data-table opname-detail-table"><thead><tr><th>Faktur</th><th>Tgl Terima</th><th>Sebelum</th><th>Penyesuaian</th><th>Sesudah</th></tr></thead><tbody>
           ${(detail.penyesuaian || []).map(layer => `<tr><td>${esc(layer.no_faktur)}</td><td>${tanggal(layer.tanggal_terima)}</td><td>${angka(layer.qty_sisa_sebelum)} ${esc(detail.satuan_dasar)}</td><td class="${layer.qty_penyesuaian < 0 ? 'negative' : layer.qty_penyesuaian > 0 ? 'positive' : ''}">${layer.qty_penyesuaian > 0 ? '+' : ''}${angka(layer.qty_penyesuaian)} ${esc(detail.satuan_dasar)}</td><td><strong>${angka(layer.qty_sisa_sesudah)} ${esc(detail.satuan_dasar)}</strong></td></tr>`).join('')}
         </tbody></table></div>`;

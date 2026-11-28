@@ -115,7 +115,7 @@
       if (nomor !== nomorCari) return; // sudah ada pencarian yang lebih baru
       hasilCari = data || [];
       gambarHasil();
-      setHint(hasilCari.length ? '' : (kata ? 'Obat tidak ditemukan.' : 'Belum ada obat aktif di database.'));
+      setHint(hasilCari.length ? '' : (kata ? 'Tidak ada obat yang bisa dijual untuk kata kunci itu.' : 'Belum ada obat dengan stok yang bisa dijual.'));
     } catch (err) {
       if (nomor !== nomorCari) return;
       hasilCari = [];

@@ -40,6 +40,11 @@ func New(db *sql.DB) (*Application, error) {
 
 	mux := router.New(db, renderer, authHandler, authMw)
 
+	// Modul Owner: dashboard ringkasan stok, penjualan, dan opname.
+	dashboardSvc := &owner.DashboardService{Repo: &owner.DashboardRepo{DB: db}}
+	owner.NewDashboardHandler(dashboardSvc, router.PageRenderer(renderer, "dashboard")).
+		RegisterRoutes(mux, authMw)
+
 	// Modul Owner: manajemen pengguna (khusus OWNER).
 	userSvc := &owner.UserService{Repo: &owner.UserRepo{DB: db}}
 	owner.NewUserHandler(userSvc, router.PageRenderer(renderer, "manajemen_pengguna")).

@@ -4,3 +4,5 @@
 @media(max-width:540px){.batch-page .panel{padding:15px}.batch-filter-grid{grid-template-columns:1fr}.batch-filter-grid .btn{grid-column:auto}.batch-pagination{align-items:flex-start;flex-direction:column}.batch-drawer{padding:26px 18px}}
 
 .drawer-block-info{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid #ffc2c6;border-radius:9px;background:#fff4f4}.drawer-block-info strong{color:#b91c1c;font-size:12px}.drawer-block-info span,.drawer-block-info small{color:#7f5a5a;font-size:10px;line-height:15px}
+
+.drawer-block-info[hidden]{display:none}

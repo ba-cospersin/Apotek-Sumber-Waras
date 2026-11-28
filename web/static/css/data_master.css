@@ -48,7 +48,7 @@
 .master-pbf-toolbar .search-box { max-width:576px; }
 .pbf-master-table { min-width:760px; }
 .pbf-master-table td { padding:16px 13px; font-size:12px; line-height:19px; }
-.invoice-count { display:inline-grid; place-items:center; min-width:48px; min-height:48px; padding:6px; color:#4b342d; background:#ffebe5; border-radius:50%; font-size:11px; line-height:15px; text-align:center; }
+.invoice-count { display:inline; padding:0; color:#4b342d; background:none; border-radius:0; font-size:11px; line-height:15px; white-space:nowrap; }
 @media(max-width:750px){.master-toolbar{grid-template-columns:1fr 1fr}.master-toolbar .search-box{grid-column:1/-1;max-width:none}.master-toolbar .btn{min-width:0}.master-select-panel{align-items:stretch;flex-direction:column}.master-select-panel .field{width:100%}.base-unit-note{align-self:flex-start}.master-tabs{gap:15px}}
 @media(max-width:500px){.master-toolbar{grid-template-columns:1fr}.master-toolbar .btn{justify-self:stretch}.master-pbf-toolbar{grid-template-columns:1fr}.master-pagination{align-items:flex-start;flex-direction:column}}
 

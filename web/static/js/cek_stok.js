@@ -1,5 +1,5 @@
 (() => {
-  const { api, postForm, esc, angka, money, tanggal, waktu, statusMap, toast } = window.Gudang;
+  const { api, esc, angka, money, tanggal, waktu, statusMap, toast } = window.Gudang;
 
   const rowsBody = document.getElementById('batch-rows');
   const summaryText = document.getElementById('batch-summary-text');
@@ -8,12 +8,7 @@
   const statusFilter = document.getElementById('batch-status-filter');
   const applyButton = document.getElementById('batch-apply-filter');
   const detailDialog = document.getElementById('batch-detail-dialog');
-  const detailBlock = document.getElementById('batch-detail-block');
   const detailBlockInfo = document.getElementById('batch-detail-block-info');
-  const blockDialog = document.getElementById('block-dialog');
-  const blockForm = document.getElementById('block-form');
-  const blockReason = document.getElementById('block-reason');
-  const blockBatchId = document.getElementById('block-batch-id');
 
   function badge(status) {
     const info = statusMap[status] || { label: status || '-', cls: '' };
@@ -86,37 +81,11 @@
           ? `<strong>Diblokir</strong><span>Oleh ${esc(detail.nama_pemblokir || 'Tidak tercatat')} · ${waktu(detail.tanggal_blokir)}</span><small>Alasan: ${esc(detail.alasan_blokir || '-')}</small>`
           : '';
       }
-      detailBlock.dataset.batchId = String(detail.batch_id);
-      detailBlock.disabled = detail.status_batch === 'DIBLOKIR';
-      detailBlock.textContent = detail.status_batch === 'DIBLOKIR' ? 'Sudah Diblokir' : 'Blokir Batch';
       if (detailDialog.showModal) detailDialog.showModal();
     } catch (err) {
       toast(err.message, 'Gagal memuat detail');
     }
   }
-
-  detailBlock?.addEventListener('click', () => {
-    if (detailBlock.disabled) return;
-    blockBatchId.value = detailBlock.dataset.batchId || '';
-    blockReason.value = '';
-    detailDialog?.close();
-    if (blockDialog?.showModal) blockDialog.showModal();
-  });
-
-  blockForm?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const id = blockBatchId.value;
-    const alasan = blockReason.value.trim();
-    if (!id || !alasan) return;
-    try {
-      await postForm(`/gudang/persediaan/batch/${id}/blokir`, { alasan, kembali: '/cek-stok' });
-      blockDialog?.close();
-      toast('Batch berhasil diblokir.', 'Cek Stok');
-      await Promise.all([loadSummary(), loadBatches()]);
-    } catch (err) {
-      toast(err.message, 'Gagal memblokir batch');
-    }
-  });
 
   applyButton?.addEventListener('click', loadBatches);
   statusFilter?.addEventListener('change', loadBatches);

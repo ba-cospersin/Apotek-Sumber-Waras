@@ -396,15 +396,20 @@ func dataMasterErrorStatus(err error) (int, string) {
 	switch {
 	case errors.As(err, &ve):
 		return http.StatusUnprocessableEntity, ve.Pesan
-	case errors.Is(err, ErrKodeObatTerpakai),
-		errors.Is(err, ErrNamaPBFTerpakai),
-		errors.Is(err, ErrSatuanTerpakai),
-		errors.Is(err, ErrSatuanDasarTetapAktif):
-		return http.StatusConflict, upperFirst(err.Error())
-	case errors.Is(err, ErrObatTidakDitemukan),
-		errors.Is(err, ErrPBFTidakDitemukan),
-		errors.Is(err, ErrSatuanTidakDitemukan):
-		return http.StatusNotFound, upperFirst(err.Error())
+	case errors.Is(err, ErrKodeObatTerpakai):
+		return http.StatusConflict, upperFirst(ErrKodeObatTerpakai.Error())
+	case errors.Is(err, ErrNamaPBFTerpakai):
+		return http.StatusConflict, upperFirst(ErrNamaPBFTerpakai.Error())
+	case errors.Is(err, ErrSatuanTerpakai):
+		return http.StatusConflict, upperFirst(ErrSatuanTerpakai.Error())
+	case errors.Is(err, ErrSatuanDasarTetapAktif):
+		return http.StatusConflict, upperFirst(ErrSatuanDasarTetapAktif.Error())
+	case errors.Is(err, ErrObatTidakDitemukan):
+		return http.StatusNotFound, upperFirst(ErrObatTidakDitemukan.Error())
+	case errors.Is(err, ErrPBFTidakDitemukan):
+		return http.StatusNotFound, upperFirst(ErrPBFTidakDitemukan.Error())
+	case errors.Is(err, ErrSatuanTidakDitemukan):
+		return http.StatusNotFound, upperFirst(ErrSatuanTidakDitemukan.Error())
 	default:
 		return http.StatusInternalServerError, "Terjadi kesalahan pada server."
 	}

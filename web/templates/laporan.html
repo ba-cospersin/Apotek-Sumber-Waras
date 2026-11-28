@@ -6,10 +6,22 @@
   {{if $d.Error}}<div class="report-alert" role="alert">{{$d.Error}}</div>{{end}}
 
   <nav class="report-tabs" aria-label="Jenis laporan">
-    <a class="report-tab{{if eq $f.Tab "stock"}} is-active{{end}}" href="{{$d.TabURL "stock"}}"{{if eq $f.Tab "stock"}} aria-current="page"{{end}}>◇ <span>Stok per Batch</span></a>
-    <a class="report-tab{{if eq $f.Tab "expiry"}} is-active{{end}}" href="{{$d.TabURL "expiry"}}"{{if eq $f.Tab "expiry"}} aria-current="page"{{end}}>◴ <span>Obat Mendekati Kedaluwarsa</span></a>
-    <a class="report-tab{{if eq $f.Tab "profit"}} is-active{{end}}" href="{{$d.TabURL "profit"}}"{{if eq $f.Tab "profit"}} aria-current="page"{{end}}>▣ <span>Laba Kotor per Transaksi</span></a>
-    <a class="report-tab{{if eq $f.Tab "loss"}} is-active{{end}}" href="{{$d.TabURL "loss"}}"{{if eq $f.Tab "loss"}} aria-current="page"{{end}}>⌁ <span>Laporan Kerugian</span></a>
+    <a class="report-tab{{if eq $f.Tab "stock"}} is-active{{end}}" href="{{$d.TabURL "stock"}}"{{if eq $f.Tab "stock"}} aria-current="page"{{end}}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span>Stok per Batch</span>
+    </a>
+    <a class="report-tab{{if eq $f.Tab "expiry"}} is-active{{end}}" href="{{$d.TabURL "expiry"}}"{{if eq $f.Tab "expiry"}} aria-current="page"{{end}}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+      <span>Obat Mendekati Kedaluwarsa</span>
+    </a>
+    <a class="report-tab{{if eq $f.Tab "profit"}} is-active{{end}}" href="{{$d.TabURL "profit"}}"{{if eq $f.Tab "profit"}} aria-current="page"{{end}}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      <span>Laba Kotor per Transaksi</span>
+    </a>
+    <a class="report-tab{{if eq $f.Tab "loss"}} is-active{{end}}" href="{{$d.TabURL "loss"}}"{{if eq $f.Tab "loss"}} aria-current="page"{{end}}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 6 6 4-4 8 8"/><path d="M21 17h-6v-6"/></svg>
+      <span>Laporan Kerugian</span>
+    </a>
   </nav>
 
   {{if eq $f.Tab "stock"}}
@@ -29,7 +41,7 @@
     </form>
     <div class="table-wrap report-table-wrap"><table class="data-table report-table" id="report-stock-table"><thead><tr><th>Obat</th><th>No. Batch</th><th>Tgl Kedaluwarsa</th><th>Status</th><th>Total Stok</th><th>Stok Boleh Dijual</th><th>Detail</th></tr></thead><tbody>
       {{range $d.Stok}}
-      <tr class="report-stock-row"><td><span class="report-product-icon">{{.Inisial}}</span><span class="report-product-name"><strong>{{.NamaObat}}</strong><small>{{.KodeObat}} • {{.SatuanDasar}}</small></span></td><td class="mono">{{.NoBatch}}</td><td>{{.TglED}}<small>{{.Sisa}}</small></td><td><span class="batch-status {{.ClassStatus}}">● {{.LabelStatus}}</span></td><td><strong>{{.Total}}</strong></td><td {{if .StokBisaDijual}}class="green-text"{{else}}class="muted"{{end}}><strong>{{.BisaDijual}}</strong></td><td><button class="report-expand" type="button" data-report-layer aria-label="Lihat lapisan penerimaan">⌄</button></td></tr>
+      <tr class="report-stock-row"><td><span class="report-product-icon">{{.Inisial}}</span><span class="report-product-name"><strong>{{.NamaObat}}</strong><small>{{.KodeObat}} • {{.SatuanDasar}}</small></span></td><td class="mono">{{.NoBatch}}</td><td>{{.TglED}}<small>{{.Sisa}}</small></td><td><span class="batch-status {{.ClassStatus}}">{{.LabelStatus}}</span></td><td><strong>{{.Total}}</strong></td><td {{if .StokBisaDijual}}class="green-text"{{else}}class="muted"{{end}}><strong>{{.BisaDijual}}</strong></td><td><button class="report-expand" type="button" data-report-layer aria-expanded="false" aria-label="Lihat lapisan penerimaan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></td></tr>
       <tr class="report-layer-row" hidden><td colspan="7"><div class="report-layer-panel">
         {{if .AlasanBlokir}}<p>Batch diblokir: {{.AlasanBlokir}}. Stok tidak dapat dijual.</p>{{end}}
         <div><strong>▦ LAPISAN PENERIMAAN (FEFO)</strong><span>Stok keluar mengikuti tanggal kedaluwarsa, lalu lapisan yang lebih dahulu diterima. Nilai persediaan batch: {{.Nilai}}</span></div>
@@ -85,8 +97,8 @@
   <section class="panel report-table-panel">
     <form class="report-toolbar" method="get" action="/laporan">
       <input type="hidden" name="tab" value="profit">
-      <label class="search-box"><span>▣</span><input type="date" name="dari" value="{{$d.Dari}}" aria-label="Dari tanggal"></label>
-      <label class="search-box"><span>▣</span><input type="date" name="sampai" value="{{$d.Sampai}}" aria-label="Sampai tanggal"></label>
+      <label class="search-box"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><input type="date" name="dari" value="{{$d.Dari}}" aria-label="Dari tanggal"></label>
+      <label class="search-box"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><input type="date" name="sampai" value="{{$d.Sampai}}" aria-label="Sampai tanggal"></label>
       <button class="report-apply" type="submit">Terapkan</button>
       <button class="btn btn-outline btn-sm report-export" type="button" data-export-table="report-profit-table">↓ Export</button>
     </form>
@@ -102,12 +114,12 @@
   {{end}}
 
   {{if eq $f.Tab "loss"}}
-  <section class="panel loss-summary"><div class="loss-icon">⌁</div><div><small>TOTAL KERUGIAN</small><strong>{{$d.RingkasanKerugian.TotalRp}}</strong><p>Periode {{$d.Dari}} s/d {{$d.Sampai}} • Pemusnahan, retur PBF (setelah kompensasi), dan retur tidak layak jual</p></div><span class="loss-count">● {{$d.RingkasanKerugian.JumlahKejadian}} Kejadian Kerugian Tercatat</span></section>
+  <section class="panel loss-summary"><div class="loss-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 6 6 4-4 8 8"/><path d="M21 17h-6v-6"/></svg></div><div><small>TOTAL KERUGIAN</small><strong>{{$d.RingkasanKerugian.TotalRp}}</strong><p>Periode {{$d.Dari}} s/d {{$d.Sampai}} • Pemusnahan, retur PBF (setelah kompensasi), dan retur tidak layak jual</p></div><span class="loss-count">● {{$d.RingkasanKerugian.JumlahKejadian}} Kejadian Kerugian Tercatat</span></section>
   <section class="panel report-table-panel">
     <form class="report-toolbar" method="get" action="/laporan">
       <input type="hidden" name="tab" value="loss">
-      <label class="search-box"><span>▣</span><input type="date" name="dari" value="{{$d.Dari}}" aria-label="Dari tanggal"></label>
-      <label class="search-box"><span>▣</span><input type="date" name="sampai" value="{{$d.Sampai}}" aria-label="Sampai tanggal"></label>
+      <label class="search-box"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><input type="date" name="dari" value="{{$d.Dari}}" aria-label="Dari tanggal"></label>
+      <label class="search-box"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><input type="date" name="sampai" value="{{$d.Sampai}}" aria-label="Sampai tanggal"></label>
       <label class="search-box"><span>⌕</span><input type="search" name="q" value="{{$f.Q}}" placeholder="Cari obat / batch..."></label>
       <select class="control" name="sumber">
         <option value="">Semua Sumber</option>

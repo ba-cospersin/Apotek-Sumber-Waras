@@ -60,3 +60,4 @@
 @media(max-width:600px) { .returns-page .panel { padding:15px; }.return-transaction-fields { grid-template-columns:1fr; }.return-transaction-fields .btn { grid-column:auto; }.verified-transaction { grid-template-columns:30px 1fr; }.verified-transaction > div:not(:first-child) { border:0; }.verified-transaction > div:nth-child(3),.verified-transaction > div:nth-child(4),.verified-transaction > div:nth-child(5) { grid-column:2; }.return-detail-grid { grid-template-columns:1fr; }.return-reason,.refund-summary { grid-column:auto; }.refund-summary { align-items:flex-start; flex-direction:column; }.return-section-heading { align-items:flex-start; }.return-items-panel .section-title { flex-wrap:wrap; } }
 .verified-transaction[hidden] { display:none; }
 .kelayakan-actions { display:flex; gap:6px; margin-top:6px; }
+.return-qty-help{margin:10px 0 0;color:#7f6b65;font-size:10px;line-height:16px}.return-qty-help strong{color:#42312b;font-weight:700}

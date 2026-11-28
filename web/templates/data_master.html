@@ -34,8 +34,8 @@
           </form>
         </td>
         <td>
-          <button class="master-icon-btn" type="button" data-open-dialog="medicine-edit-{{.ID}}" aria-label="Ubah obat">✎</button>
-          <a class="master-icon-btn" href="/data-master?tab=satuan&amp;obat={{.ID}}" aria-label="Kelola satuan dan harga" title="Satuan &amp; harga jual">◇</a>
+          <button class="master-icon-btn" type="button" data-open-dialog="medicine-edit-{{.ID}}" aria-label="Ubah obat"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+          <a class="master-icon-btn" href="/data-master?tab=satuan&amp;obat={{.ID}}" aria-label="Kelola satuan dan harga" title="Satuan &amp; harga jual"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-8 4.5 8 4.5 8-4.5L12 3Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16.5 8 4.5 8-4.5"/></svg></a>
         </td>
       </tr>
       {{else}}
@@ -73,7 +73,7 @@
               <label class="status-toggle{{if not .IsActive}} inactive{{end}}"><input type="checkbox" {{if .IsActive}}checked{{end}} {{if .IsBase}}disabled title="Satuan dasar tidak dapat dinonaktifkan"{{end}} onchange="this.form.submit()"><span></span> {{if .IsActive}}Aktif{{else}}Nonaktif{{end}}</label>
             </form>
           </td>
-          <td><button class="master-icon-btn" type="button" data-open-dialog="unit-edit-{{.ID}}" aria-label="Ubah satuan">✎</button></td>
+          <td><button class="master-icon-btn" type="button" data-open-dialog="unit-edit-{{.ID}}" aria-label="Ubah satuan"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></td>
         </tr>
         {{else}}
         <tr><td colspan="5">Belum ada satuan untuk obat ini.</td></tr>
@@ -95,8 +95,8 @@
         <td><strong>{{.NamaPBF}}</strong></td>
         <td>{{if .Alamat}}{{.Alamat}}{{else}}—{{end}}</td>
         <td>{{if .Kontak}}{{.Kontak}}{{else}}—{{end}}</td>
-        <td><span class="invoice-count">{{.JumlahFaktur}}<br>Faktur</span></td>
-        <td><button class="master-icon-btn" type="button" data-open-dialog="supplier-edit-{{.ID}}" aria-label="Ubah PBF">✎</button></td>
+        <td><span class="invoice-count">{{.JumlahFaktur}} Faktur</span></td>
+        <td><button class="master-icon-btn" type="button" data-open-dialog="supplier-edit-{{.ID}}" aria-label="Ubah PBF"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></td>
       </tr>
       {{else}}
       <tr><td colspan="5">Belum ada PBF. Klik “Tambah PBF” untuk memulai.</td></tr>

@@ -28,9 +28,10 @@ type CreateUserInput struct {
 }
 
 type UpdateUserInput struct {
-	Nama  string
-	Email string
-	Role  string
+	Nama     string
+	Email    string
+	Role     string
+	Password string // kosong = password tidak diubah
 }
 
 func validRole(role string) bool {
@@ -121,6 +122,14 @@ func (in UpdateUserInput) normalize() (UpdateUserInput, error) {
 	if in.Role, err = normalizeRole(in.Role); err != nil {
 		return in, err
 	}
+	if in.Password != "" {
+		if strings.TrimSpace(in.Password) == "" {
+			return in, &ValidasiError{"Password baru tidak boleh hanya berisi spasi"}
+		}
+		if err = validatePassword(in.Password); err != nil {
+			return in, err
+		}
+	}
 	return in, nil
 }
 
@@ -181,6 +190,15 @@ func (s *UserService) Update(ctx context.Context, id int64, in UpdateUserInput) 
 		return err
 	}
 
+	var passwordHash string
+	if in.Password != "" {
+		hash, err := bcrypt.GenerateFromPassword([]byte(in.Password), bcrypt.DefaultCost)
+		if err != nil {
+			return err
+		}
+		passwordHash = string(hash)
+	}
+
 	return s.inTx(ctx, func(tx *sql.Tx) error {
 		owners, err := s.Repo.LockActiveOwnerIDs(ctx, tx)
 		if err != nil {
@@ -197,7 +215,17 @@ func (s *UserService) Update(ctx context.Context, id int64, in UpdateUserInput) 
 			return ErrOwnerTerakhir
 		}
 
-		return s.Repo.UpdateProfile(ctx, tx, id, in.Nama, in.Email, in.Role)
+		if err := s.Repo.UpdateProfile(ctx, tx, id, in.Nama, in.Email, in.Role); err != nil {
+			return err
+		}
+		if passwordHash == "" {
+			return nil
+		}
+		if err := s.Repo.UpdatePassword(ctx, tx, id, passwordHash); err != nil {
+			return err
+		}
+		// Password berubah: sesi lama tidak boleh tetap aktif.
+		return s.Repo.DeleteSessions(ctx, tx, id)
 	})
 }
 

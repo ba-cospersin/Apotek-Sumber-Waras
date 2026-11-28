@@ -8,6 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
+
+	mysqldriver "github.com/go-sql-driver/mysql"
 
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/model"
 )
@@ -48,7 +51,33 @@ func (r *Repo) FindByIdentifier(ctx context.Context, identifier string) (model.U
 	return u, hash, nil
 }
 
+// CreateSession menyimpan satu session aktif per pengguna. Transaksi diulang
+// beberapa kali jika InnoDB melaporkan deadlock saat dua login berjalan
+// bersamaan.
 func (r *Repo) CreateSession(ctx context.Context, userID int64, token string) error {
+	const percobaan = 3
+
+	var err error
+	for i := 1; i <= percobaan; i++ {
+		err = r.createSessionOnce(ctx, userID, token)
+		if err == nil || !adalahDeadlock(err) {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Duration(i) * 10 * time.Millisecond):
+		}
+	}
+	return err
+}
+
+func adalahDeadlock(err error) bool {
+	var mysqlErr *mysqldriver.MySQLError
+	return errors.As(err, &mysqlErr) && mysqlErr.Number == 1213
+}
+
+func (r *Repo) createSessionOnce(ctx context.Context, userID int64, token string) error {
 	tx, err := r.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("Mulai Session: %w", err)

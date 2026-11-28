@@ -1,4 +1,4 @@
-package tests
+package halaman
 
 import (
 	"net/http"

@@ -21,7 +21,7 @@
           </form>
         </td>
         <td>{{.DibuatLabel}}</td>
-        <td><button class="master-icon-btn" type="button" data-open-dialog="user-edit-{{.ID}}" aria-label="Ubah pengguna">✎</button></td>
+        <td><button class="master-icon-btn" type="button" data-open-dialog="user-edit-{{.ID}}" aria-label="Ubah pengguna" title="Ubah pengguna"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></td>
       </tr>
       {{else}}
       <tr><td colspan="6">Belum ada pengguna.</td></tr>
@@ -52,6 +52,8 @@
     <label class="field"><span>Nama Lengkap</span><input class="control" name="nama" required maxlength="100" value="{{$nama}}"></label>
     <label class="field"><span>Email</span><input class="control" type="email" name="email" required maxlength="255" value="{{$email}}"></label>
     <label class="field"><span>Role</span><select class="control" name="role"><option value="KASIR" {{if eq $role "KASIR"}}selected{{end}}>Kasir</option><option value="GUDANG" {{if eq $role "GUDANG"}}selected{{end}}>Gudang</option><option value="OWNER" {{if eq $role "OWNER"}}selected{{end}}>Owner</option></select></label>
+    <label class="field"><span>Password Baru (opsional)</span><input class="control" type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah"></label>
+    <p class="users-password-note">Isi hanya jika pengguna lupa password. Setelah diubah, pengguna harus login ulang.</p>
     <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div>
   </form></dialog>
   {{end}}

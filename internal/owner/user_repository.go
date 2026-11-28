@@ -119,6 +119,14 @@ func (r *UserRepo) UpdateProfile(ctx context.Context, q dbtx, id int64, nama, em
 	return nil
 }
 
+func (r *UserRepo) UpdatePassword(ctx context.Context, q dbtx, id int64, passwordHash string) error {
+	if _, err := q.ExecContext(ctx,
+		"UPDATE users SET password_hash = ? WHERE id = ?", passwordHash, id); err != nil {
+		return fmt.Errorf("ubah password pengguna: %w", err)
+	}
+	return nil
+}
+
 func (r *UserRepo) SetActive(ctx context.Context, q dbtx, id int64, active bool) error {
 	if _, err := q.ExecContext(ctx,
 		"UPDATE users SET is_active = ? WHERE id = ?", active, id); err != nil {

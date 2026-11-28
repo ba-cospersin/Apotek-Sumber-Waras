@@ -8,3 +8,5 @@
 @media(max-width:1100px){.opname-fields{grid-template-columns:1fr 1fr}}
 
 .opname-note{margin-top:14px;padding:10px 12px;border:1px solid #f1ded8;border-radius:8px;background:#fff8f6;color:#7b5c50;font-size:10px;line-height:15px}.opname-note strong{color:#d43c3c}
+
+.opname-detail-note-box{margin-top:14px;padding:12px 16px;border:1px solid #f3e5e0;border-radius:10px;background:#fff8f6}.opname-detail-note-box>strong{display:block;color:#8b7770;font-size:10px;font-weight:600;letter-spacing:.2px}.opname-detail-note-box>p{margin:5px 0 0;color:#382721;font-size:11px;line-height:17px;white-space:pre-wrap;overflow-wrap:anywhere}

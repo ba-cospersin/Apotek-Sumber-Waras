@@ -80,7 +80,10 @@
     if (verified) verified.hidden = false;
 
     const baris = [];
-    penjualan.items.forEach(item => item.batches.forEach(batch => baris.push({ item, batch })));
+    penjualan.items.forEach(item => {
+      item.total_dasar = item.batches.reduce((sum, batch) => sum + Number(batch.qty_dasar || 0), 0);
+      item.batches.forEach(batch => baris.push({ item, batch }));
+    });
     if (!baris.length) {
       kosongkanTabel('Transaksi ini tidak memiliki rincian obat.');
       return;
@@ -94,14 +97,14 @@
       return `
         <tr data-return-item data-batch-id="${batch.sale_item_batch_id}" data-price="${item.harga_jual_per_dasar}" data-name="${nama}">
           <td><input class="return-check" type="checkbox" aria-label="Pilih ${nama}" ${bisa ? '' : 'disabled'}></td>
-          <td><strong>${nama}</strong><small>Dibeli ${angka(item.qty_dibeli)} ${escapeHTML(item.nama_satuan)}</small></td>
+          <td><strong>${nama}</strong><small>Dibeli ${angka(item.qty_dibeli)} ${escapeHTML(item.nama_satuan)} = ${angka(item.total_dasar)} ${dasar}</small></td>
           <td><span class="batch-chip">${escapeHTML(batch.no_batch)}</span></td>
           <td>${tglPendek(batch.tgl_kadaluarsa)}</td>
           <td>${angka(batch.qty_dasar)} ${dasar}</td>
           <td>${angka(batch.sudah_diretur)} ${dasar}</td>
           <td class="return-remaining">${angka(sisa)} ${dasar}</td>
           <td>${money(item.harga_jual_per_dasar)}</td>
-          <td><div class="return-qty-control"><button type="button" data-qty-change="-1" aria-label="Kurangi">−</button><input type="number" min="0" max="${sisa}" step="any" value="0" data-return-qty aria-label="Qty retur ${nama}" disabled><button type="button" data-qty-change="1" aria-label="Tambah">+</button></div></td>
+          <td><div class="return-qty-control"><button type="button" data-qty-change="-1" aria-label="Kurangi">−</button><input type="number" min="0" max="${sisa}" step="any" value="0" data-return-qty aria-label="Qty retur ${nama} dalam ${dasar}" title="Qty dalam ${dasar}. Retur sebagian diperbolehkan." disabled><button type="button" data-qty-change="1" aria-label="Tambah">+</button></div></td>
         </tr>`;
     }).join('');
 

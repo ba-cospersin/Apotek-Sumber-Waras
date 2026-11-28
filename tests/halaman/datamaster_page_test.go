@@ -1,4 +1,4 @@
-package tests
+package halaman
 
 import (
 	"net/http"
@@ -55,7 +55,7 @@ func TestDataMasterTemplateRendersData(t *testing.T) {
 	for _, want := range []string{
 		"OBT-001", "Paracetamol 500mg", "100 Tablet", // obat
 		"Rp45.000", "100 Tablet", "satuan dasar", // satuan
-		"PT Kimia Farma Trading", "18<br>Faktur", // PBF
+		"PT Kimia Farma Trading", "18 Faktur", // PBF
 		`action="/data-master/obat"`, `action="/data-master/obat/1/edit"`, `action="/data-master/obat/1/satuan"`,
 		`action="/data-master/satuan/10/edit"`, `action="/data-master/pbf"`, `action="/data-master/pbf/1/edit"`,
 	} {

@@ -15,7 +15,7 @@ const (
 	maxItemTransaksi = 100
 )
 
-// Stok adalah kebutuhan kasir terhadap persediaan. Implementasinya ada di stok_kasir.go (StokKasir). 
+// Stok adalah kebutuhan kasir terhadap persediaan. Implementasinya ada di stok_kasir.go (StokKasir).
 // Semua fungsi menerima koneksi (q) supaya bisa berjalan di dalam transaksi penjualan.
 type Stok interface {
 	StokTersedia(ctx context.Context, q DBTX, medicineID int64, hariIni time.Time) (float64, error)
@@ -45,6 +45,7 @@ func (s *Service) hariIni() time.Time {
 }
 
 // CariObat mencari obat untuk kasir, lengkap dengan satuan jual dan stok yang boleh dijual.
+// Hanya obat yang memiliki stok boleh dijual yang dikembalikan.
 // Kata kunci kosong menampilkan daftar obat aktif (urut nama) sebagai tampilan awal kasir;
 // kata kunci 1 huruf tetap ditolak.
 func (s *Service) CariObat(ctx context.Context, kata string) ([]Obat, error) {
@@ -56,20 +57,27 @@ func (s *Service) CariObat(ctx context.Context, kata string) ([]Obat, error) {
 		return nil, validasi("kata kunci minimal 2 karakter")
 	}
 
-	daftar, err := s.repo.CariObat(ctx, kata, batas)
+	hari := s.hariIni()
+	daftar, err := s.repo.CariObat(ctx, kata, batas, hari)
 	if err != nil {
 		return nil, err
 	}
 
-	hari := s.hariIni()
+	// Saring sekali lagi: stok bisa berubah antara query daftar dan
+	// perhitungan stok, dan baris tanpa stok boleh dijual tidak berguna di kasir.
+	hasil := daftar[:0]
 	for i := range daftar {
 		stok, err := s.stok.StokTersedia(ctx, s.repo.db, daftar[i].ID, hari)
 		if err != nil {
 			return nil, fmt.Errorf("gagal mengambil stok obat %d: %w", daftar[i].ID, err)
 		}
+		if stok <= 0 {
+			continue
+		}
 		daftar[i].StokTersedia = stok
+		hasil = append(hasil, daftar[i])
 	}
-	return daftar, nil
+	return hasil, nil
 }
 
 // itemSiap adalah satu baris keranjang yang sudah dihitung.
