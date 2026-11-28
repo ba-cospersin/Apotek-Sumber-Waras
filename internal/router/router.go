@@ -21,6 +21,7 @@ type pageConfig struct {
 	js          string
 	active      string
 	defaultRole string
+	roles       []string
 }
 
 // pagePaths adalah kontrak URL halaman aplikasi. URL tidak membawa role;
@@ -40,18 +41,24 @@ var pagePaths = map[string]string{
 	"profil":             "/profil",
 }
 
+var (
+	rolesOwner     = []string{model.RoleOwner}
+	rolesCashier   = []string{model.RoleOwner, model.RoleCashier}
+	rolesWarehouse = []string{model.RoleOwner, model.RoleWarehouse}
+)
+
 var pageConfigs = []pageConfig{
-	{name: "dashboard", title: "Dashboard", subtitle: "Ringkasan pengelolaan stok apotek", css: "/static/css/dashboard.css", active: "dashboard", defaultRole: model.RoleOwner},
-	{name: "kasir", title: "Kasir", subtitle: "Pencatatan transaksi penjualan", css: "/static/css/kasir.css", js: "/static/js/kasir.js", active: "kasir", defaultRole: model.RoleCashier},
-	{name: "penerimaan", title: "Penerimaan Barang", subtitle: "Pencatatan penerimaan obat dari PBF", css: "/static/css/penerimaan.css", js: "/static/js/penerimaan.js", active: "penerimaan", defaultRole: model.RoleWarehouse},
-	{name: "cek_stok", title: "Cek Stok & Batch", subtitle: "Penelusuran persediaan berdasarkan batch fisik", css: "/static/css/cek_stok.css", js: "/static/js/cek_stok.js", active: "cek_stok", defaultRole: model.RoleWarehouse},
-	{name: "retur", title: "Retur Konsumen", subtitle: "Pencatatan dan pemeriksaan pengembalian obat", css: "/static/css/retur.css", js: "/static/js/retur.js", active: "retur", defaultRole: model.RoleCashier},
-	{name: "stock_opname", title: "Stock Opname", subtitle: "Rekonsiliasi stok fisik dengan stok sistem", css: "/static/css/stock_opname.css", js: "/static/js/stock_opname.js", active: "stock_opname", defaultRole: model.RoleWarehouse},
-	{name: "kedaluwarsa", title: "Kedaluwarsa & Blokir", subtitle: "Tindak lanjut batch yang tidak boleh dijual", css: "/static/css/kedaluwarsa.css", active: "kedaluwarsa", defaultRole: model.RoleWarehouse},
-	{name: "laporan", title: "Laporan", subtitle: "Laporan persediaan, penjualan, dan kerugian", css: "/static/css/laporan.css", js: "/static/js/laporan.js", active: "laporan", defaultRole: model.RoleOwner},
-	{name: "data_master", title: "Data Master", subtitle: "Pengelolaan obat, satuan, harga jual, dan PBF", css: "/static/css/data_master.css", js: "/static/js/data_master.js", active: "data_master", defaultRole: model.RoleOwner},
-	{name: "manajemen_pengguna", title: "Manajemen Pengguna", subtitle: "Pengelolaan akun internal apotek", css: "/static/css/manajemen_pengguna.css", active: "manajemen_pengguna", defaultRole: model.RoleOwner},
-	{name: "struk_penjualan", title: "Struk Penjualan", subtitle: "Pratinjau bukti transaksi", css: "/static/css/struk_penjualan.css", active: "kasir", defaultRole: model.RoleCashier},
+	{name: "dashboard", title: "Dashboard", subtitle: "Ringkasan pengelolaan stok apotek", css: "/static/css/dashboard.css", active: "dashboard", defaultRole: model.RoleOwner, roles: rolesOwner},
+	{name: "kasir", title: "Kasir", subtitle: "Pencatatan transaksi penjualan", css: "/static/css/kasir.css", js: "/static/js/kasir.js", active: "kasir", defaultRole: model.RoleCashier, roles: rolesCashier},
+	{name: "penerimaan", title: "Penerimaan Barang", subtitle: "Pencatatan penerimaan obat dari PBF", css: "/static/css/penerimaan.css", js: "/static/js/penerimaan.js", active: "penerimaan", defaultRole: model.RoleWarehouse, roles: rolesWarehouse},
+	{name: "cek_stok", title: "Cek Stok & Batch", subtitle: "Penelusuran persediaan berdasarkan batch fisik", css: "/static/css/cek_stok.css", js: "/static/js/cek_stok.js", active: "cek_stok", defaultRole: model.RoleWarehouse, roles: rolesWarehouse},
+	{name: "retur", title: "Retur Konsumen", subtitle: "Pencatatan dan pemeriksaan pengembalian obat", css: "/static/css/retur.css", js: "/static/js/retur.js", active: "retur", defaultRole: model.RoleCashier, roles: rolesCashier},
+	{name: "stock_opname", title: "Stock Opname", subtitle: "Rekonsiliasi stok fisik dengan stok sistem", css: "/static/css/stock_opname.css", js: "/static/js/stock_opname.js", active: "stock_opname", defaultRole: model.RoleWarehouse, roles: rolesWarehouse},
+	{name: "kedaluwarsa", title: "Kedaluwarsa & Blokir", subtitle: "Tindak lanjut batch yang tidak boleh dijual", css: "/static/css/kedaluwarsa.css", active: "kedaluwarsa", defaultRole: model.RoleWarehouse, roles: rolesWarehouse},
+	{name: "laporan", title: "Laporan", subtitle: "Laporan persediaan, penjualan, dan kerugian", css: "/static/css/laporan.css", js: "/static/js/laporan.js", active: "laporan", defaultRole: model.RoleOwner, roles: rolesOwner},
+	{name: "data_master", title: "Data Master", subtitle: "Pengelolaan obat, satuan, harga jual, dan PBF", css: "/static/css/data_master.css", js: "/static/js/data_master.js", active: "data_master", defaultRole: model.RoleOwner, roles: rolesOwner},
+	{name: "manajemen_pengguna", title: "Manajemen Pengguna", subtitle: "Pengelolaan akun internal apotek", css: "/static/css/manajemen_pengguna.css", active: "manajemen_pengguna", defaultRole: model.RoleOwner, roles: rolesOwner},
+	{name: "struk_penjualan", title: "Struk Penjualan", subtitle: "Pratinjau bukti transaksi", css: "/static/css/struk_penjualan.css", active: "kasir", defaultRole: model.RoleCashier, roles: rolesOwner},
 }
 
 // New mendaftarkan route aplikasi menggunakan URL permanen.
@@ -130,7 +137,9 @@ func New(db *sql.DB, renderer *view.Renderer, authHandler *auth.Handler, authMw 
 		})
 
 		if authMw != nil {
-			mux.Handle(path, authMw.RequireLogin(pageHandler))
+			guarded :=
+				middleware.RequireRole(pageConfig.roles...)(pageHandler)
+			mux.Handle(path, authMw.RequireLogin(guarded))
 		} else {
 			mux.Handle(path, pageHandler)
 		}

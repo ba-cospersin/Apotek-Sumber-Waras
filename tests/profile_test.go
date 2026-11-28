@@ -81,20 +81,20 @@ func TestDashboardShowsSessionUserWhenLoggedIn(t *testing.T) {
 	}
 	mux := newMuxForUser(t, user)
 
-	req := authenticatedRequest(http.MethodGet, "/dashboard")
+	req := authenticatedRequest(http.MethodGet, "/kasir")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
-		t.Fatalf("GET /dashboard status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("GET /kasir status = %d, want %d", rec.Code, http.StatusOK)
 	}
 
 	body := rec.Body.String()
 	if !strings.Contains(body, user.Nama) {
-		t.Fatalf("GET /dashboard tidak menampilkan user session %q", user.Nama)
+		t.Fatalf("GET /kasir tidak menampilkan user session %q", user.Nama)
 	}
 	if strings.Contains(body, "apt. Hendra Kurniawan") {
-		t.Fatalf("GET /dashboard masih menampilkan identitas preview")
+		t.Fatalf("GET /kasir masih menampilkan identitas preview")
 	}
 }
 
@@ -125,5 +125,19 @@ func TestProfilePageRedirectsToLoginWithoutSession(t *testing.T) {
 	}
 	if loc := rec.Header().Get("Location"); loc != "/login" {
 		t.Fatalf("GET /profil tanpa session Location = %q, want %q", loc, "/login")
+	}
+}
+
+func TestCashierCannotOpenDashboard(t *testing.T) {
+	mux := newMuxForUser(t, model.User{
+		ID: 9, Nama: "Kasir Sesi", Username: "kasir_sesi",
+		Role: model.RoleCashier, IsActive: true,
+	})
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, authenticatedRequest(http.MethodGet, "/dashboard"))
+
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("KASIR GET /dashboard status = %d, want %d", rec.Code, http.StatusForbidden)
 	}
 }
