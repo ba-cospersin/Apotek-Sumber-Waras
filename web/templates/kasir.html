@@ -1,0 +1,55 @@
+{{define "page-content"}}
+<section class="module-page cashier-page">
+  <div class="page-heading">
+    <div><h1>Kasir / Penjualan</h1><p>Pilih obat, satuan, dan jumlah. Stok diambil otomatis berdasarkan FEFO.</p></div>
+  </div>
+
+  <div class="cashier-workspace">
+    <section class="panel product-panel" aria-labelledby="medicine-title">
+      <div class="cashier-panel-heading">
+        <div class="cashier-panel-title"><span class="panel-symbol coral-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8h4M12 6v4"/></svg></span><h2 id="medicine-title">Pencarian Obat</h2></div>
+        <label class="search-box cashier-search"><span aria-hidden="true">⌕</span><input type="search" id="medicine-search" placeholder="Cari nama / kode obat..." autocomplete="off" aria-label="Cari nama atau kode obat"></label>
+      </div>
+      <div class="cashier-table-wrap">
+        <table class="cashier-product-table" id="medicine-table">
+          <thead><tr><th>Kode</th><th>Nama Obat</th><th>Satuan</th><th>Harga</th><th>Stok Dapat Dijual</th><th>Jumlah</th><th></th></tr></thead>
+          <tbody id="medicine-rows"></tbody>
+        </table>
+      </div>
+      <p class="cashier-footnote" id="medicine-hint" role="status"><span aria-hidden="true">♧</span> Stok dapat dijual tidak termasuk batch diblokir atau yang sudah memasuki batas 1 bulan sebelum kedaluwarsa.</p>
+    </section>
+
+    <aside class="panel sales-cart-panel" aria-labelledby="cart-title">
+      <div class="cashier-panel-heading cart-heading"><div class="cashier-panel-title"><span class="panel-symbol cart-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2h10.9l2-8H6M9 19h.01M17 19h.01M10 9l2 2 3-3"/></svg></span><h2 id="cart-title">Keranjang Penjualan</h2></div><span class="count-tag" id="cart-count">0 Item</span></div>
+      <div class="cart-table-wrap"><table class="cart-table"><thead><tr><th>Item</th><th>Satuan</th><th>Qty</th><th>Harga</th><th>Subtotal</th><th></th></tr></thead><tbody id="cart-items"></tbody></table><div class="cart-empty" id="cart-empty" hidden><span class="empty-cart-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2h10.9l2-8H6M9 19h.01M17 19h.01"/></svg></span><strong>Keranjang masih kosong</strong><small>Pilih obat dari daftar untuk memulai transaksi.</small></div></div>
+      <div class="cart-total"><span>TOTAL TAGIHAN</span><strong id="grand-total">Rp0</strong></div>
+      <div class="payment-area">
+        <strong class="payment-label">Metode Pembayaran</strong>
+        <div class="payment-switch" role="group" aria-label="Metode pembayaran"><button class="is-active" type="button" data-payment-method="Tunai"><span>▣</span> Tunai</button><button type="button" data-payment-method="Nontunai"><span>▦</span> Nontunai (QRIS/Debit)</button></div>
+        <label class="payment-label" for="amount-paid">Jumlah Bayar (Rp)</label>
+        <div class="money-input"><span>Rp</span><input id="amount-paid" type="number" min="0" value="0" aria-label="Jumlah bayar"></div>
+        <div class="change-banner"><span><b aria-hidden="true">◉</b> Kembalian</span><strong id="change-value">Rp0</strong></div>
+        <div class="payment-warning" id="payment-message"><span aria-hidden="true">ⓘ</span>Pastikan nominal uang tunai yang diterima pas atau melebihi tagihan sebelum mencetak.</div>
+      </div>
+      <button class="btn btn-primary btn-block checkout-button" id="checkout-button" type="button"><span aria-hidden="true">▣</span> PROSES &amp; CETAK STRUK</button>
+      <button class="clear-cart-button" id="clear-cart" type="button">♧ Kosongkan Keranjang</button>
+    </aside>
+  </div>
+
+  <dialog class="receipt-dialog" id="receipt-dialog" aria-labelledby="receipt-dialog-title">
+    <article class="receipt-modal-card">
+      <header class="receipt-modal-heading"><h2 id="receipt-dialog-title">Struk Penjualan</h2><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button></header>
+      <div class="receipt-modal-body">
+        <div class="receipt-modal-brand"><img src="/static/img/logo.svg" alt="" width="30" height="30"><strong>APOTEK SUMBER WARAS</strong><small>Sistem Stok Apotek</small></div>
+        <div class="receipt-modal-meta"><span>No. Transaksi</span><strong id="receipt-no">-</strong><span>Waktu</span><strong id="receipt-time">-</strong><span>Kasir</span><strong id="receipt-cashier">{{.User.Nama}}</strong></div>
+        <div class="receipt-modal-lines" id="receipt-lines"></div>
+        <div class="receipt-modal-total"><span>Total</span><strong id="receipt-total">Rp0</strong></div>
+        <div class="receipt-modal-total"><span>Bayar</span><strong id="receipt-paid">Rp0</strong></div>
+        <div class="receipt-modal-total"><span>Kembalian</span><strong id="receipt-change">Rp0</strong></div>
+        <p class="receipt-modal-thanks">Terima kasih telah berbelanja di Apotek Sumber Waras.</p>
+      </div>
+      <footer class="receipt-modal-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Tutup</button><a class="btn btn-primary" id="receipt-open-page" data-base="{{index .Routes "struk_penjualan"}}" href="{{index .Routes "struk_penjualan"}}" target="_blank" rel="noopener">▣ Cetak Struk</a></footer>
+    </article>
+  </dialog>
+</section>
+{{end}}
