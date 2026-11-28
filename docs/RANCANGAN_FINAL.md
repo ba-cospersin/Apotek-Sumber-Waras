@@ -186,7 +186,7 @@ Keterangan: ✅ = boleh, ❌ = tidak boleh.
 20. **Pemblokiran menyimpan jejak audit.** Alasan, waktu, dan pengguna yang memblokir disimpan di database. Tidak ada fitur membuka blokir.
 21. **Stok minimum.** Jika jumlah stok yang memenuhi syarat penjualan sama dengan atau kurang dari stok minimum suatu obat, sistem menampilkan peringatan pada dashboard dan laporan stok.
 22. **Tampilan kasir hanya berisi stok yang dapat dijual.** Obat yang seluruh batch-nya diblokir atau sudah memasuki batas satu bulan tidak ditampilkan di halaman Kasir. Label “Stok tidak cukup” hanya muncul ketika satuan yang dipilih melebihi stok yang benar-benar tersedia.
-23. **Sesi dan keamanan.** Setiap akun hanya memiliki satu sesi aktif. Reset password oleh Owner menghapus sesi lama. Route halaman dan endpoint memeriksa role di server, bukan hanya menyembunyikan menu di sidebar.
+23. **Sesi dan keamanan.** Setiap akun hanya memiliki satu sesi aktif. Satu sesi berarti **satu token per akun, bukan satu tab**: semua tab pada browser yang sama memakai cookie yang sama, sehingga membuka beberapa tab tidak membuat sesi baru. Login dari browser atau perangkat lain menggantikan sesi lama. Reset password oleh Owner menghapus sesi lama. Route halaman dan endpoint memeriksa role di server, bukan hanya menyembunyikan menu di sidebar.
 
 ## 2.4 Kebutuhan Non-Fungsional
 
@@ -468,7 +468,7 @@ Tabel `sessions` menyimpan sesi login di sisi server.
 | `last_activity_at` | Waktu aktivitas terakhir |
 | `expires_at` | Batas waktu sesi |
 
-Token asli hanya dikirim ke browser melalui cookie `HttpOnly`; database menyimpan hash-nya. Satu akun hanya boleh memiliki satu sesi aktif. Sesi berakhir setelah 8 jam atau setelah 30 menit tanpa aktivitas. Tabel ini juga memastikan sesi lama langsung tidak berlaku setelah password direset atau akun dinonaktifkan.
+Token asli hanya dikirim ke browser melalui cookie `HttpOnly`; database menyimpan hash-nya. Satu akun hanya boleh memiliki satu sesi aktif. Satu sesi berarti satu token per akun, bukan satu tab: seluruh tab pada browser yang sama berbagi cookie yang sama. Sesi berakhir setelah 8 jam atau setelah 30 menit tanpa aktivitas. Tabel ini juga memastikan sesi lama langsung tidak berlaku setelah password direset atau akun dinonaktifkan.
 
 ### c. suppliers
 
@@ -883,6 +883,7 @@ Apotek-Sumber-Waras/
 │   │   └── router_test.go
 │   └── README.md
 ├── docs/
+│   ├── JOBDESK_TIM.md
 │   └── RANCANGAN_FINAL.md
 ├── web/
 │   ├── templates/
