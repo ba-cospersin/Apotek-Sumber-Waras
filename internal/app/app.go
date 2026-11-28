@@ -64,6 +64,13 @@ func New(db *sql.DB) (*Application, error) {
 	cashierSvc := cashier.NewService(cashier.NewRepository(db), cashier.StokKasir{})
 	cashier.NewHandler(cashierSvc).RegisterRoutes(mux, authMw)
 
+	// Modul laporan (khusus OWNER). Perhitungan laba memakai service kasir
+	// agar angkanya sama dengan endpoint /laporan/laba.
+	owner.NewLaporanHandler(
+		&owner.LaporanService{Repo: &owner.LaporanRepo{DB: db}, Laba: cashierSvc},
+		router.PageRenderer(renderer, "laporan"),
+	).RegisterRoutes(mux, authMw)
+
 	return &Application{
 		Handler: mux,
 	}, nil
