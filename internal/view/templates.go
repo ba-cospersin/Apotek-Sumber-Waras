@@ -37,6 +37,7 @@ type PageData struct {
 	HomeURL     string
 	User        model.User
 	Routes      map[string]string
+	Data        any
 }
 
 // DashboardData dipertahankan untuk kompatibilitas dengan pemanggil lama.

@@ -6,9 +6,12 @@ import (
 	"net/http"
 
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/auth"
+	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/cashier"
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/middleware"
+	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/owner"
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/router"
 	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/view"
+	"github.com/ba-cospersin/Apotek-Sumber-Waras/internal/warehouse"
 )
 
 // Application merupakan hasil inisialisasi seluruh komponen utama aplikasi.
@@ -36,6 +39,30 @@ func New(db *sql.DB) (*Application, error) {
 	authHandler := auth.NewHandler(authSvc, authMw, renderer)
 
 	mux := router.New(db, renderer, authHandler, authMw)
+
+	// Modul Owner: manajemen pengguna (khusus OWNER).
+	userSvc := &owner.UserService{Repo: &owner.UserRepo{DB: db}}
+	owner.NewUserHandler(userSvc, router.PageRenderer(renderer, "manajemen_pengguna")).
+		RegisterRoutes(mux, authMw)
+
+	// Modul Owner: data master obat, satuan, harga jual, dan PBF (khusus OWNER).
+	medicineRepo := &owner.MedicineRepo{DB: db}
+	owner.NewDataMasterHandler(
+		&owner.MedicineService{Repo: medicineRepo},
+		&owner.UnitService{Repo: &owner.UnitRepo{DB: db}, Medicines: medicineRepo},
+		&owner.SupplierService{Repo: &owner.SupplierRepo{DB: db}},
+		router.PageRenderer(renderer, "data_master"),
+	).RegisterRoutes(mux, authMw)
+
+	// Modul Petugas Gudang memakai connection pool yang sama dengan auth.
+	warehouseHandler := warehouse.NewHandler(
+		warehouse.NewService(warehouse.NewRepository(db)),
+	)
+	warehouseHandler.RegisterRoutes(mux, authMw)
+
+	// Modul kasir: penjualan, retur konsumen, dan laporan laba.
+	cashierSvc := cashier.NewService(cashier.NewRepository(db), cashier.StokKasir{})
+	cashier.NewHandler(cashierSvc).RegisterRoutes(mux, authMw)
 
 	return &Application{
 		Handler: mux,

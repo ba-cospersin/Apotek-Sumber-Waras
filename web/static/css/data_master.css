@@ -51,3 +51,26 @@
 .invoice-count { display:inline-grid; place-items:center; min-width:48px; min-height:48px; padding:6px; color:#4b342d; background:#ffebe5; border-radius:50%; font-size:11px; line-height:15px; text-align:center; }
 @media(max-width:750px){.master-toolbar{grid-template-columns:1fr 1fr}.master-toolbar .search-box{grid-column:1/-1;max-width:none}.master-toolbar .btn{min-width:0}.master-select-panel{align-items:stretch;flex-direction:column}.master-select-panel .field{width:100%}.base-unit-note{align-self:flex-start}.master-tabs{gap:15px}}
 @media(max-width:500px){.master-toolbar{grid-template-columns:1fr}.master-toolbar .btn{justify-self:stretch}.master-pbf-toolbar{grid-template-columns:1fr}.master-pagination{align-items:flex-start;flex-direction:column}}
+
+/* Pesan hasil aksi (sukses / gagal) */
+.master-alert { padding:11px 14px; border-radius:9px; font-size:12px; line-height:18px; }
+.master-alert-ok { color:#1d6b4b; background:#e8f7f0; border:1px solid #bfe6d4; }
+.master-alert-error { color:#9b2f25; background:#fdeceb; border:1px solid #f4c9c5; }
+dialog .master-alert { margin:0 0 12px; }
+
+/* Pemilih obat pada tab satuan: form dibungkus tanpa mengubah tata letak panel */
+.master-select-form { display:contents; }
+.master-base-tag { display:inline-block; margin-left:8px; padding:2px 7px; color:#795e55; background:#fff1ed; border-radius:999px; font-size:10px; }
+.master-info-note { margin-bottom:4px; }
+.master-icon-btn { text-decoration:none; cursor:pointer; }
+
+/* Toggle status aktif/nonaktif (sama dengan halaman Manajemen Pengguna) */
+.status-form { margin:0; }
+.status-toggle { display:inline-flex; align-items:center; gap:8px; color:#a44d3d; font-size:11px; white-space:nowrap; cursor:pointer; }
+.status-toggle input { position:absolute; opacity:0; pointer-events:none; }
+.status-toggle span { position:relative; width:36px; height:20px; border-radius:999px; background:#e9e2df; transition:background .15s; }
+.status-toggle span:after { content:''; position:absolute; top:3px; left:3px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.12); transition:transform .15s; }
+.status-toggle input:checked+span { background:#ff9783; }
+.status-toggle input:checked+span:after { transform:translateX(16px); }
+.status-toggle input:disabled+span { opacity:.55; cursor:not-allowed; }
+.status-toggle.inactive { color:#978680; }
