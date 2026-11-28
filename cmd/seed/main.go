@@ -40,6 +40,7 @@ func run() error {
 	requiredMigrations := []string{
 		"001_init",
 		"002_add_email_to_users",
+		"006_add_batch_blocked_by",
 	}
 
 	for _, version := range requiredMigrations {

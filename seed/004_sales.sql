@@ -19,7 +19,7 @@ VALUES
     (2, 2, 5, 1, 10, 2200.00),
     (3, 3, 9, 2, 2, 3000.00);
 
--- 10. SALE_ITEM_BATCHES: penjualan paracetamol mengambil stok dari dua receipt PAR-A.
+-- 10. SALE_ITEM_BATCHES: penjualan paracetamol mengambil stok dari dua receipt PAR-11-2026-01.
 INSERT INTO sale_item_batches
     (id, sale_item_id, batch_receipt_id, qty_dasar, harga_beli_snapshot)
 VALUES

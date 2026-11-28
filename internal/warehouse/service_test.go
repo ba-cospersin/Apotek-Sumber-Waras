@@ -75,6 +75,7 @@ func TestValidasiPenerimaan_Tolak(t *testing.T) {
 		{"qty nol", func(in *PenerimaanInput) { in.Items[0].Qty = 0 }},
 		{"qty negatif", func(in *PenerimaanInput) { in.Items[0].Qty = -5 }},
 		{"harga negatif", func(in *PenerimaanInput) { in.Items[0].HargaBeli = -1 }},
+		{"harga nol", func(in *PenerimaanInput) { in.Items[0].HargaBeli = 0 }},
 	}
 
 	for _, k := range kasus {
@@ -444,6 +445,30 @@ func TestValidasiTindakLanjut_Tolak(t *testing.T) {
 			k.ubah(&in)
 			if _, err := validasiTindakLanjut(in); !errors.Is(err, ErrValidasi) {
 				t.Fatalf("seharusnya ErrValidasi, dapat: %v", err)
+			}
+		})
+	}
+}
+
+func TestPerluBlokirSebelumTindakLanjut(t *testing.T) {
+	kasus := []struct {
+		nama        string
+		statusBatch string
+		alasan      string
+		harusBlokir bool
+	}{
+		{"aktif, kedaluwarsa", statusBatchAktif, "KEDALUWARSA", false},
+		{"aktif, rusak", statusBatchAktif, "RUSAK", true},
+		{"aktif, penarikan", statusBatchAktif, "PENARIKAN", true},
+		{"aktif, alasan bebas", statusBatchAktif, "Kontaminasi", true},
+		{"diblokir, rusak", statusBatchDiblokir, "RUSAK", false},
+		{"diblokir, penarikan", statusBatchDiblokir, "PENARIKAN", false},
+		{"diblokir, kedaluwarsa", statusBatchDiblokir, "KEDALUWARSA", false},
+	}
+	for _, k := range kasus {
+		t.Run(k.nama, func(t *testing.T) {
+			if got := perluBlokirSebelumTindakLanjut(k.statusBatch, k.alasan); got != k.harusBlokir {
+				t.Fatalf("dapat %v, seharusnya %v", got, k.harusBlokir)
 			}
 		})
 	}

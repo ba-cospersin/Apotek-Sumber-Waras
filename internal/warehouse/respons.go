@@ -82,6 +82,7 @@ func klasifikasiGalat(err error) (int, string) {
 	case errors.Is(err, ErrFakturDuplikat),
 		errors.Is(err, ErrKedaluwarsaBeda),
 		errors.Is(err, ErrSudahDiblokir),
+		errors.Is(err, ErrPerluBlokir),
 		errors.Is(err, ErrStokTidakCukup):
 		return http.StatusConflict, err.Error()
 

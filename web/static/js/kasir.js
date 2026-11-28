@@ -279,7 +279,7 @@
       const qty = Math.max(1, Number(input?.value || 1));
       const isi = Number(satuan.isi_per_satuan_dasar);
       if (melebihiStok(obat.id, qty * isi, obat.stok_tersedia)) {
-        toast(`Stok tidak mencukupi untuk ${obat.nama}.`, 'Kasir');
+        toast('Stok tidak mencukupi. Kurangi qty atau tambahkan baris dengan satuan lain.', 'Kasir');
         return; // tidak masuk keranjang
       }
       const item = cart.get(satuan.id) || { unitId: satuan.id, medicineId: obat.id, name: obat.nama, unitName: satuan.nama, price: Number(satuan.harga_jual), isi, stokDasar: 0, qty: 0 };
@@ -299,7 +299,7 @@
       if (item) {
         const delta = Number(cartStep.dataset.cartStep || 0);
         if (delta > 0 && melebihiStok(item.medicineId, delta * item.isi, item.stokDasar)) {
-          toast(`Stok tidak mencukupi untuk ${item.name}.`, 'Kasir');
+          toast('Stok tidak mencukupi. Kurangi qty atau tambahkan baris dengan satuan lain.', 'Kasir');
           return;
         }
         item.qty += delta;

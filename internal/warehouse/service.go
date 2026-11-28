@@ -125,10 +125,17 @@ func (s *Service) CatatPenerimaan(
 				return err
 			}
 
-			// Batch yang diblokir tetap boleh menerima lapisan baru: stoknya
-			// tercatat (tidak bisa dijual) lalu ditindaklanjuti lewat RETUR_PBF.
+			// Batch yang diblokir tidak boleh menerima lapisan baru.
+			// Stok lama tetap tercatat dan ditindaklanjuti lewat pemusnahan
+			// atau retur PBF, bukan dengan menambah stok baru.
 			statusBatch := statusBatchAktif
 			if batch != nil {
+				if batch.Status == statusBatchDiblokir {
+					return validasi(
+						"item %d: batch %s berstatus DIBLOKIR dan tidak bisa menerima stok baru",
+						nomor, it.noBatch,
+					)
+				}
 				statusBatch = batch.Status
 			}
 
@@ -267,8 +274,8 @@ func (s *Service) validasiPenerimaan(
 		if it.Qty <= 0 {
 			return nil, validasi("item %d: qty harus lebih dari 0", nomor)
 		}
-		if it.HargaBeli < 0 {
-			return nil, validasi("item %d: harga_beli tidak boleh negatif", nomor)
+		if it.HargaBeli <= 0 {
+			return nil, validasi("item %d: harga_beli harus lebih dari 0", nomor)
 		}
 
 		items = append(items, itemTerima{
@@ -577,13 +584,12 @@ func (s *Service) BlokirBatch(
 		if b.Status == statusBatchDiblokir {
 			return ErrSudahDiblokir
 		}
-		return tx.SetBatchDiblokir(ctx, batchID, alasan, s.now())
+		return tx.SetBatchDiblokir(ctx, batchID, userID, alasan, s.now())
 	})
 	if err != nil {
 		return err
 	}
 
-	// Skema belum punya kolom "diblokir oleh", jadi pelakunya dicatat di log.
 	log.Printf("warehouse: batch %d diblokir oleh user %d, alasan: %s", batchID, userID, alasan)
 	return nil
 }
@@ -661,13 +667,20 @@ func siapkanFilterBatch(
 
 // ---------- Tindak lanjut stok: pemusnahan dan retur ke PBF ----------
 
+// perluBlokirSebelumTindakLanjut menentukan apakah tindak lanjut harus
+// menunggu batch diblokir. Alasan kedaluwarsa sudah membuat stok tidak boleh
+// dijual berdasarkan tanggal; alasan mutu/penarikan mewajibkan karantina.
+func perluBlokirSebelumTindakLanjut(statusBatch, alasan string) bool {
+	return statusBatch != statusBatchDiblokir && alasan != alasanKedaluwarsa
+}
+
 // CatatTindakLanjut mencatat pemusnahan atau retur ke PBF untuk satu lapisan
 // penerimaan, mengurangi stok lapisan itu, dan menghitung nilai kerugian
 // (harga beli historis x jumlah - kompensasi).
 //
-// Semuanya berjalan dalam SATU transaksi. Lapisan dikunci (FOR UPDATE) supaya
-// penjualan atau tindak lanjut lain yang berjalan bersamaan tidak membuat stok
-// negatif.
+// Semuanya berjalan dalam SATU transaksi. Lapisan dan batch dikunci (FOR UPDATE)
+// supaya penjualan, pemblokiran, atau tindak lanjut lain yang berjalan
+// bersamaan tidak membuat stok negatif atau melewati aturan blokir.
 func (s *Service) CatatTindakLanjut(
 	ctx context.Context,
 	userID int64,
@@ -693,11 +706,25 @@ func (s *Service) CatatTindakLanjut(
 		if lap == nil {
 			return fmt.Errorf("lapisan penerimaan dengan id %d: %w", in.BatchReceiptID, ErrTidakDitemukan)
 		}
+		if perluBlokirSebelumTindakLanjut(lap.StatusBatch, in.Alasan) {
+			return fmt.Errorf(
+				"tindak lanjut dengan alasan %s memerlukan batch DIBLOKIR: %w",
+				in.Alasan, ErrPerluBlokir,
+			)
+		}
 
 		if in.QtyDasar > lap.QtySisa {
 			return fmt.Errorf(
 				"lapisan penerimaan %d: jumlah %v, sisa stok %v: %w",
 				lap.ID, in.QtyDasar, lap.QtySisa, ErrStokTidakCukup,
+			)
+		}
+
+		perolehan := bulatkan(lap.HargaBeliPerDasar*in.QtyDasar, 2)
+		if in.NilaiKompensasi > perolehan {
+			return validasi(
+				"nilai_kompensasi %v tidak boleh melebihi nilai perolehan %v",
+				in.NilaiKompensasi, perolehan,
 			)
 		}
 
@@ -720,7 +747,6 @@ func (s *Service) CatatTindakLanjut(
 			return err
 		}
 
-		perolehan := bulatkan(lap.HargaBeliPerDasar*in.QtyDasar, 2)
 		hasil = &TindakLanjut{
 			DisposalID:         id,
 			BatchReceiptID:     lap.ID,
@@ -800,7 +826,7 @@ func validasiTindakLanjut(in TindakLanjutInput) (TindakLanjutInput, error) {
 	}
 	// Alasan yang umum disamakan hurufnya supaya laporan kerugian bisa dikelompokkan.
 	switch strings.ToUpper(in.Alasan) {
-	case "KEDALUWARSA", "PENARIKAN", "RUSAK":
+	case alasanKedaluwarsa, "PENARIKAN", "RUSAK":
 		in.Alasan = strings.ToUpper(in.Alasan)
 	}
 
@@ -968,12 +994,15 @@ func (s *Service) CatatStockOpname(
 	var opnameID int64
 
 	err = s.repo.WithTx(ctx, func(tx *TxRepository) error {
-		ada, err := tx.BatchAda(ctx, in.BatchID)
+		batch, err := tx.FindBatchByID(ctx, in.BatchID)
 		if err != nil {
 			return err
 		}
-		if !ada {
+		if batch == nil {
 			return fmt.Errorf("batch dengan id %d: %w", in.BatchID, ErrTidakDitemukan)
+		}
+		if batch.Status == statusBatchDiblokir {
+			return fmt.Errorf("batch berstatus DIBLOKIR tidak bisa diopname: %w", ErrSudahDiblokir)
 		}
 
 		lapisan, err := tx.LockLapisanBatch(ctx, in.BatchID)
@@ -1229,6 +1258,9 @@ func (s *Service) PratinjauStockOpname(
 	}
 	if d == nil {
 		return nil, fmt.Errorf("batch dengan id %d: %w", in.BatchID, ErrTidakDitemukan)
+	}
+	if d.StatusBatch == statusBatchDiblokir {
+		return nil, fmt.Errorf("batch %s berstatus DIBLOKIR tidak bisa diopname: %w", d.NoBatch, ErrSudahDiblokir)
 	}
 	if len(d.Lapisan) == 0 {
 		return nil, validasi("batch ini belum punya lapisan penerimaan, tidak bisa di-opname")

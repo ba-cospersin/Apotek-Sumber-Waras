@@ -13,6 +13,7 @@ const layoutTanggal = "2006-01-02"
 const (
 	statusBatchAktif    = "AKTIF"
 	statusBatchDiblokir = "DIBLOKIR"
+	alasanKedaluwarsa   = "KEDALUWARSA"
 )
 
 // Error yang dikenali handler untuk menentukan kode HTTP.
@@ -189,6 +190,10 @@ type DetailPenerimaan struct {
 // ErrSudahDiblokir: batch sudah berstatus diblokir -> HTTP 409.
 var ErrSudahDiblokir = errors.New("batch sudah berstatus diblokir")
 
+// ErrPerluBlokir: tindak lanjut dengan alasan mutu/penarikan memerlukan
+// batch berstatus DIBLOKIR terlebih dahulu -> HTTP 409.
+var ErrPerluBlokir = errors.New("batch harus diblokir terlebih dahulu")
+
 // FilterBatch adalah filter dari pengguna untuk daftar stok per batch.
 type FilterBatch struct {
 	Kata           string // cari di nama obat, kode obat, atau nomor batch
@@ -249,6 +254,8 @@ type DetailBatch struct {
 	BatchStok
 	AlasanBlokir  string         `json:"alasan_blokir"`
 	TanggalBlokir string         `json:"tanggal_blokir"`
+	DiblokirOleh  int64          `json:"diblokir_oleh"`
+	NamaPemblokir string         `json:"nama_pemblokir"`
 	Lapisan       []LapisanBatch `json:"lapisan"`
 }
 
@@ -317,6 +324,7 @@ type LapisanStok struct {
 	BatchID           int64
 	QtySisa           float64
 	HargaBeliPerDasar float64
+	StatusBatch       string
 }
 
 // DisposalBaru adalah baris yang akan disimpan ke batch_disposals.
@@ -502,13 +510,24 @@ type SatuanOpsi struct {
 	IsiPerSatuanDasar float64 `json:"isi_per_satuan_dasar"`
 }
 
-// ObatOpsi adalah satu obat aktif beserta satuan-satuannya.
+// BatchOpsi adalah batch fisik yang sudah tercatat untuk satu obat.
+// Nomor batch dipilih dari daftar ini agar konsisten dengan batch yang ada.
+type BatchOpsi struct {
+	ID            int64   `json:"id"`
+	NoBatch       string  `json:"no_batch"`
+	TglKadaluarsa string  `json:"tgl_kadaluarsa"`
+	StatusBatch   string  `json:"status_batch"`
+	QtySisa       float64 `json:"qty_sisa"`
+}
+
+// ObatOpsi adalah satu obat aktif beserta satuan dan batch yang sudah ada.
 type ObatOpsi struct {
 	ID          int64        `json:"id"`
 	Kode        string       `json:"kode"`
 	Nama        string       `json:"nama"`
 	SatuanDasar string       `json:"satuan_dasar"`
 	Satuan      []SatuanOpsi `json:"satuan"`
+	Batches     []BatchOpsi  `json:"batches"`
 }
 
 // PBFOpsi adalah satu PBF.

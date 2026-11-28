@@ -592,14 +592,17 @@ func (r *Repository) GetBatch(
 		ctx,
 		`SELECT b.id, b.medicine_id, m.kode, m.nama, m.satuan_dasar,
 		        b.no_batch, b.tgl_kadaluarsa, b.status_batch,
-		        b.alasan_blokir, b.tanggal_blokir
+		        b.alasan_blokir, b.tanggal_blokir,
+		        COALESCE(b.diblokir_oleh, 0), COALESCE(u.nama, '')
 		   FROM batches b
 		   JOIN medicines m ON m.id = b.medicine_id
+		   LEFT JOIN users u ON u.id = b.diblokir_oleh
 		  WHERE b.id = ?`,
 		id,
 	).Scan(
 		&d.BatchID, &d.MedicineID, &d.KodeObat, &d.NamaObat, &d.SatuanDasar,
 		&d.NoBatch, &kadaluarsa, &d.StatusBatch, &alasan, &tglBlokir,
+		&d.DiblokirOleh, &d.NamaPemblokir,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -682,16 +685,16 @@ func (t *TxRepository) FindBatchByID(
 // SetBatchDiblokir menandai batch sebagai diblokir beserta alasan dan waktunya.
 func (t *TxRepository) SetBatchDiblokir(
 	ctx context.Context,
-	id int64,
+	id, userID int64,
 	alasan string,
 	waktu time.Time,
 ) error {
 	_, err := t.tx.ExecContext(
 		ctx,
 		`UPDATE batches
-		    SET status_batch = ?, alasan_blokir = ?, tanggal_blokir = ?
+		    SET status_batch = ?, alasan_blokir = ?, tanggal_blokir = ?, diblokir_oleh = ?
 		  WHERE id = ?`,
-		statusBatchDiblokir, alasan, waktu.Format("2006-01-02 15:04:05"), id,
+		statusBatchDiblokir, alasan, waktu.Format("2006-01-02 15:04:05"), userID, id,
 	)
 	if err != nil {
 		return fmt.Errorf("gagal memblokir batch: %w", err)
@@ -710,12 +713,13 @@ func (t *TxRepository) FindReceiptForUpdate(
 	var l LapisanStok
 	err := t.tx.QueryRowContext(
 		ctx,
-		`SELECT id, batch_id, qty_sisa, harga_beli_per_dasar
-		   FROM batch_receipts
-		  WHERE id = ?
+		`SELECT r.id, r.batch_id, r.qty_sisa, r.harga_beli_per_dasar, b.status_batch
+		   FROM batch_receipts r
+		   JOIN batches b ON b.id = r.batch_id
+		  WHERE r.id = ?
 		    FOR UPDATE`,
 		id,
-	).Scan(&l.ID, &l.BatchID, &l.QtySisa, &l.HargaBeliPerDasar)
+	).Scan(&l.ID, &l.BatchID, &l.QtySisa, &l.HargaBeliPerDasar, &l.StatusBatch)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -1182,6 +1186,7 @@ func (r *Repository) ListOpsiPenerimaan(ctx context.Context) (*OpsiPenerimaan, e
 			return nil, fmt.Errorf("gagal membaca daftar obat: %w", err)
 		}
 		o.Satuan = []SatuanOpsi{}
+		o.Batches = []BatchOpsi{}
 		indeks[o.ID] = len(hasil.Obat)
 		hasil.Obat = append(hasil.Obat, o)
 	}
@@ -1212,6 +1217,39 @@ func (r *Repository) ListOpsiPenerimaan(ctx context.Context) (*OpsiPenerimaan, e
 	}
 	if err := satuan.Err(); err != nil {
 		return nil, fmt.Errorf("gagal membaca daftar satuan: %w", err)
+	}
+
+	// Daftar batch yang sudah ada, dikelompokkan per obat, supaya form
+	// penerimaan bisa memakai dropdown nomor batch yang sesuai dengan obat.
+	batches, err := r.db.QueryContext(
+		ctx,
+		`SELECT b.id, b.medicine_id, b.no_batch, b.tgl_kadaluarsa, b.status_batch,
+		        COALESCE(SUM(r.qty_sisa), 0)
+		   FROM batches b
+		   LEFT JOIN batch_receipts r ON r.batch_id = b.id
+		  GROUP BY b.id, b.medicine_id, b.no_batch, b.tgl_kadaluarsa, b.status_batch
+		  ORDER BY b.medicine_id ASC, b.tgl_kadaluarsa ASC, b.id ASC`,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("gagal mengambil daftar batch: %w", err)
+	}
+	defer batches.Close()
+	for batches.Next() {
+		var b BatchOpsi
+		var medicineID int64
+		var kadaluarsa time.Time
+		if err := batches.Scan(
+			&b.ID, &medicineID, &b.NoBatch, &kadaluarsa, &b.StatusBatch, &b.QtySisa,
+		); err != nil {
+			return nil, fmt.Errorf("gagal membaca daftar batch: %w", err)
+		}
+		b.TglKadaluarsa = kadaluarsa.Format(layoutTanggal)
+		if i, ada := indeks[medicineID]; ada {
+			hasil.Obat[i].Batches = append(hasil.Obat[i].Batches, b)
+		}
+	}
+	if err := batches.Err(); err != nil {
+		return nil, fmt.Errorf("gagal membaca daftar batch: %w", err)
 	}
 
 	return hasil, nil

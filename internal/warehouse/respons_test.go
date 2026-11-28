@@ -109,6 +109,7 @@ func TestKlasifikasiGalat(t *testing.T) {
 		{ErrFakturDuplikat, 409},
 		{fmt.Errorf("item 1: %w", ErrKedaluwarsaBeda), 409},
 		{ErrSudahDiblokir, 409},
+		{ErrPerluBlokir, 409},
 		{fmt.Errorf("batch 9: %w", ErrTidakDitemukan), 404},
 		{errors.New("kesalahan database rahasia"), 500},
 	}
