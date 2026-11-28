@@ -1,55 +1,201 @@
 {{define "page-content"}}
+{{if .Data}}
 <section class="module-page master-page">
   <div class="page-heading"><div><h1>Data Master</h1><p>Kelola data obat, satuan, harga jual, dan PBF.</p></div></div>
+
+  {{if .Data.Notice}}<div class="master-alert master-alert-ok" role="status">{{.Data.Notice}}</div>{{end}}
+  {{if and .Data.Error (not .Data.FormMode)}}<div class="master-alert master-alert-error" role="alert">{{.Data.Error}}</div>{{end}}
+
   <div class="master-tabs" role="tablist" aria-label="Kategori data master">
-    <button class="master-tab is-active" type="button" role="tab" aria-selected="true" data-master-tab="obat">▣ <span>Data Obat</span></button>
-    <button class="master-tab" type="button" role="tab" aria-selected="false" data-master-tab="satuan">◇ <span>Satuan &amp; Harga Jual</span></button>
-    <button class="master-tab" type="button" role="tab" aria-selected="false" data-master-tab="pbf">▱ <span>Data PBF</span></button>
+    <button class="master-tab{{if eq .Data.Tab "obat"}} is-active{{end}}" type="button" role="tab" aria-selected="{{if eq .Data.Tab "obat"}}true{{else}}false{{end}}" data-master-tab="obat">▣ <span>Data Obat</span></button>
+    <button class="master-tab{{if eq .Data.Tab "satuan"}} is-active{{end}}" type="button" role="tab" aria-selected="{{if eq .Data.Tab "satuan"}}true{{else}}false{{end}}" data-master-tab="satuan">◇ <span>Satuan &amp; Harga Jual</span></button>
+    <button class="master-tab{{if eq .Data.Tab "pbf"}} is-active{{end}}" type="button" role="tab" aria-selected="{{if eq .Data.Tab "pbf"}}true{{else}}false{{end}}" data-master-tab="pbf">▱ <span>Data PBF</span></button>
   </div>
 
-  <section class="panel master-section is-visible" data-master-panel="obat" role="tabpanel">
+  <!-- ===================== DATA OBAT ===================== -->
+  <section class="panel master-section{{if eq .Data.Tab "obat"}} is-visible{{end}}" data-master-panel="obat" role="tabpanel" {{if ne .Data.Tab "obat"}}hidden{{end}}>
     <div class="master-toolbar">
       <label class="search-box"><span>⌕</span><input type="search" placeholder="Cari kode / nama obat..." data-filter-input="medicine-master-table"></label>
-      <select class="control" data-filter-select="medicine-master-table"><option value="">Semua Kategori</option><option>Obat Bebas</option><option>Obat Keras</option><option>Suplemen</option></select>
+      <select class="control" data-filter-select="medicine-master-table"><option value="">Semua Kategori</option>{{range .Data.Categories}}<option>{{.}}</option>{{end}}</select>
       <button type="button" class="btn btn-primary" data-open-dialog="medicine-dialog">＋ Tambah Obat</button>
     </div>
     <div class="table-wrap master-table-wrap"><table class="data-table master-table" id="medicine-master-table"><thead><tr><th>Kode</th><th>Nama Obat</th><th>Kategori</th><th>Satuan Dasar</th><th>Stok Minimum</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-      <tr data-search="obt-001 paracetamol 500mg tablet kimia farma" data-status="Obat Bebas"><td><span class="master-code">OBT-<br>001</span></td><td><strong>Paracetamol 500mg</strong><small>Tablet • Kimia Farma</small></td><td><span class="category-dot green"></span> Obat Bebas</td><td>Strip</td><td>50 Strip</td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" type="button" data-toast="Form ubah Paracetamol dibuka (demo)." aria-label="Ubah">✎</button><button class="master-icon-btn" type="button" data-toast="Status obat diperbarui pada demo." aria-label="Ubah status">⏻</button></td></tr>
-      <tr data-search="obt-002 amoxicillin 500mg kapsul bernofarm" data-status="Obat Keras"><td><span class="master-code">OBT-<br>002</span></td><td><strong>Amoxicillin 500mg</strong><small>Kapsul • Bernofarm</small></td><td><span class="category-dot red"></span> Obat Keras</td><td>Strip</td><td>30 Strip</td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" type="button" data-toast="Form ubah Amoxicillin dibuka (demo)." aria-label="Ubah">✎</button><button class="master-icon-btn" type="button" data-toast="Status obat diperbarui pada demo." aria-label="Ubah status">⏻</button></td></tr>
-      <tr data-search="obt-003 vitamin c 500mg effervescent enervon" data-status="Suplemen"><td><span class="master-code">OBT-<br>003</span></td><td><strong>Vitamin C 500mg</strong><small>Tablet Effervescent • Enervon</small></td><td><span class="category-dot amber"></span> Suplemen</td><td>Tube</td><td>25 Tube</td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" type="button" data-toast="Form ubah Vitamin C dibuka (demo)." aria-label="Ubah">✎</button><button class="master-icon-btn" type="button" data-toast="Status obat diperbarui pada demo." aria-label="Ubah status">⏻</button></td></tr>
-      <tr data-search="obt-004 antasida doen suspensi combiphar" data-status="Obat Bebas"><td><span class="master-code">OBT-<br>004</span></td><td><strong>Antasida Doen</strong><small>Suspensi 60ml • Combiphar</small></td><td><span class="category-dot green"></span> Obat Bebas</td><td>Botol</td><td>20 Botol</td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" type="button" data-toast="Form ubah Antasida dibuka (demo)." aria-label="Ubah">✎</button><button class="master-icon-btn" type="button" data-toast="Status obat diperbarui pada demo." aria-label="Ubah status">⏻</button></td></tr>
-      <tr data-search="obt-005 cetirizine 10mg dexa medica" data-status="Obat Keras"><td><span class="master-code">OBT-<br>005</span></td><td><strong>Cetirizine 10mg</strong><small>Tablet • Dexa Medica</small></td><td><span class="category-dot red"></span> Obat Keras</td><td>Strip</td><td>40 Strip</td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" type="button" data-toast="Form ubah Cetirizine dibuka (demo)." aria-label="Ubah">✎</button><button class="master-icon-btn" type="button" data-toast="Status obat diperbarui pada demo." aria-label="Ubah status">⏻</button></td></tr>
-      <tr data-search="obt-006 salbutamol inhaler glaxosmithkline" data-status="Obat Keras"><td><span class="master-code">OBT-<br>006</span></td><td><strong>Salbutamol Inhaler</strong><small>Inhaler 200 dosis • GlaxoSmithKline</small></td><td><span class="category-dot red"></span> Obat Keras</td><td>Pcs</td><td>15 Pcs</td><td><span class="status-pill danger">Nonaktif</span></td><td><button class="master-icon-btn" type="button" data-toast="Form ubah Salbutamol dibuka (demo)." aria-label="Ubah">✎</button><button class="master-icon-btn" type="button" data-toast="Status obat diperbarui pada demo." aria-label="Ubah status">⏻</button></td></tr>
+      {{range .Data.Medicines}}
+      <tr data-search="{{.SearchText}}" data-status="{{.Kategori}}">
+        <td><span class="master-code">{{.Kode}}</span></td>
+        <td><strong>{{.Nama}}</strong></td>
+        <td>{{if .Kategori}}{{.Kategori}}{{else}}—{{end}}</td>
+        <td>{{.SatuanDasar}}</td>
+        <td>{{.StokMinimumLabel}}</td>
+        <td>
+          <form class="status-form" method="post" action="/data-master/obat/{{.ID}}/status">
+            <input type="hidden" name="aktif" value="{{if .IsActive}}false{{else}}true{{end}}">
+            <label class="status-toggle{{if not .IsActive}} inactive{{end}}"><input type="checkbox" {{if .IsActive}}checked{{end}} onchange="this.form.submit()"><span></span> {{if .IsActive}}Aktif{{else}}Nonaktif{{end}}</label>
+          </form>
+        </td>
+        <td>
+          <button class="master-icon-btn" type="button" data-open-dialog="medicine-edit-{{.ID}}" aria-label="Ubah obat">✎</button>
+          <a class="master-icon-btn" href="/data-master?tab=satuan&amp;obat={{.ID}}" aria-label="Kelola satuan dan harga" title="Satuan &amp; harga jual">◇</a>
+        </td>
+      </tr>
+      {{else}}
+      <tr><td colspan="7">Belum ada obat. Klik “Tambah Obat” untuk memulai.</td></tr>
+      {{end}}
     </tbody></table></div>
-    <div class="master-pagination"><span>Menampilkan <strong>1–6</strong> dari <strong>48 obat</strong></span><div><button disabled>‹</button><button class="current">1</button><button>2</button><button>3</button><span>…</span><button>8</button><button>›</button></div></div>
+    <div class="master-info-note">ⓘ Obat tidak dihapus, hanya dinonaktifkan agar riwayat transaksi tetap utuh. Kode obat dan satuan dasar tidak dapat diubah setelah obat dibuat.</div>
+    <div class="master-pagination"><span>Total <strong>{{len .Data.Medicines}}</strong> obat</span></div>
   </section>
 
-  <section class="master-section" data-master-panel="satuan" role="tabpanel" hidden>
-    <section class="panel master-select-panel"><label class="field"><span>Pilih Obat</span><select class="control"><option>Paracetamol 500mg (OBT-001)</option><option>Amoxicillin 500mg (OBT-002)</option><option>Vitamin C 500mg (OBT-003)</option></select></label><div class="base-unit-note">ⓘ Satuan dasar: <strong>Tablet</strong></div></section>
+  <!-- ===================== SATUAN & HARGA ===================== -->
+  <section class="master-section{{if eq .Data.Tab "satuan"}} is-visible{{end}}" data-master-panel="satuan" role="tabpanel" {{if ne .Data.Tab "satuan"}}hidden{{end}}>
+    {{if .Data.Selected}}
+    <section class="panel master-select-panel">
+      <form method="get" action="/data-master" class="master-select-form">
+        <input type="hidden" name="tab" value="satuan">
+        <label class="field"><span>Pilih Obat</span>
+          <select class="control" name="obat" onchange="this.form.submit()">
+            {{range .Data.Medicines}}<option value="{{.ID}}" {{if eq .ID $.Data.SelectedID}}selected{{end}}>{{.Nama}} ({{.Kode}}){{if not .IsActive}} — nonaktif{{end}}</option>{{end}}
+          </select>
+        </label>
+      </form>
+      <div class="base-unit-note">ⓘ Satuan dasar: <strong>{{.Data.Selected.SatuanDasar}}</strong></div>
+    </section>
     <section class="panel master-unit-panel"><div class="section-title master-unit-heading"><div><h2>Satuan Jual &amp; Harga</h2><p>Atur konversi satuan jual dan struktur penetapan harga</p></div><button type="button" class="btn btn-primary" data-open-dialog="unit-dialog">＋ Tambah Satuan</button></div>
       <div class="table-wrap"><table class="data-table master-unit-table"><thead><tr><th>Nama Satuan</th><th>Isi per Satuan Dasar</th><th>Harga Jual</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-        <tr><td><strong>Box</strong></td><td>100 Tablet</td><td><strong>Rp45.000</strong></td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" data-toast="Edit satuan Box (demo)." aria-label="Ubah">✎</button></td></tr>
-        <tr><td><strong>Strip</strong></td><td>10 Tablet</td><td><strong>Rp5.000</strong></td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" data-toast="Edit satuan Strip (demo)." aria-label="Ubah">✎</button></td></tr>
-        <tr><td><strong>Tablet</strong></td><td>1 Tablet</td><td><strong>Rp600</strong></td><td><span class="status-pill safe">Aktif</span></td><td><button class="master-icon-btn" data-toast="Edit satuan Tablet (demo)." aria-label="Ubah">✎</button></td></tr>
+        {{range .Data.Units}}
+        <tr>
+          <td><strong>{{.NamaSatuan}}</strong>{{if .IsBase}}<small class="master-base-tag">satuan dasar</small>{{end}}</td>
+          <td>{{.IsiLabel}}</td>
+          <td><strong>{{.HargaLabel}}</strong></td>
+          <td>
+            <form class="status-form" method="post" action="/data-master/satuan/{{.ID}}/status">
+              <input type="hidden" name="aktif" value="{{if .IsActive}}false{{else}}true{{end}}">
+              <label class="status-toggle{{if not .IsActive}} inactive{{end}}"><input type="checkbox" {{if .IsActive}}checked{{end}} {{if .IsBase}}disabled title="Satuan dasar tidak dapat dinonaktifkan"{{end}} onchange="this.form.submit()"><span></span> {{if .IsActive}}Aktif{{else}}Nonaktif{{end}}</label>
+            </form>
+          </td>
+          <td><button class="master-icon-btn" type="button" data-open-dialog="unit-edit-{{.ID}}" aria-label="Ubah satuan">✎</button></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="5">Belum ada satuan untuk obat ini.</td></tr>
+        {{end}}
       </tbody></table></div>
-      <div class="master-info-note">ⓘ 1 Box = 10 Strip = 100 Tablet. Harga per satuan tidak harus proporsional. Perubahan harga tidak mengubah transaksi yang sudah terjadi.</div>
+      <div class="master-info-note">ⓘ Isi per satuan dasar menentukan konversi stok (satuan dasar selalu berisi 1). Harga per satuan tidak harus proporsional. Perubahan harga tidak mengubah transaksi yang sudah terjadi.</div>
     </section>
+    {{else}}
+    <section class="panel master-select-panel"><p>Belum ada obat. Tambahkan obat pada tab Data Obat terlebih dahulu.</p></section>
+    {{end}}
   </section>
 
-  <section class="panel master-section" data-master-panel="pbf" role="tabpanel" hidden>
+  <!-- ===================== DATA PBF ===================== -->
+  <section class="panel master-section{{if eq .Data.Tab "pbf"}} is-visible{{end}}" data-master-panel="pbf" role="tabpanel" {{if ne .Data.Tab "pbf"}}hidden{{end}}>
     <div class="master-toolbar master-pbf-toolbar"><label class="search-box"><span>⌕</span><input type="search" placeholder="Cari nama PBF..." data-filter-input="pbf-master-table"></label><button type="button" class="btn btn-primary" data-open-dialog="supplier-dialog">＋ Tambah PBF</button></div>
     <div class="table-wrap master-table-wrap"><table class="data-table pbf-master-table" id="pbf-master-table"><thead><tr><th>Nama PBF</th><th>Alamat</th><th>Kontak</th><th>Jumlah Faktur</th><th>Aksi</th></tr></thead><tbody>
-      <tr data-search="anugrah pharmindo lestari"><td><strong>PT Anugrah<br>Pharmindo Lestari</strong></td><td>Kawasan Industri<br>Pulogadung, Jakarta Timur</td><td>(021) 460–0123 • info@apl.co.id</td><td><span class="invoice-count">24<br>Faktur</span></td><td><button class="master-icon-btn" data-toast="Edit PBF dibuka (demo)." aria-label="Ubah">✎</button></td></tr>
-      <tr data-search="kimia farma trading"><td><strong>PT Kimia Farma<br>Trading</strong></td><td>Jl. Budi Utomo No. 1, Jakarta Pusat</td><td>(021) 384–5678 • sales@kftd.co.id</td><td><span class="invoice-count">18<br>Faktur</span></td><td><button class="master-icon-btn" data-toast="Edit PBF dibuka (demo)." aria-label="Ubah">✎</button></td></tr>
-      <tr data-search="enseval putera megatrading"><td><strong>PT Enseval Putera<br>Megatrading</strong></td><td>Kawasan Industri MM2100,<br>Cikarang Barat</td><td>(021) 898–1122 • order@enseval.com</td><td><span class="invoice-count">31<br>Faktur</span></td><td><button class="master-icon-btn" data-toast="Edit PBF dibuka (demo)." aria-label="Ubah">✎</button></td></tr>
-      <tr data-search="mensa binasukses"><td><strong>PT Mensa Binasukses</strong></td><td>Jl. HR Rasuna Said Kav. B–4,<br>Jakarta Selatan</td><td>(021) 525–4433 • layanan@mbs.co.id</td><td><span class="invoice-count">12<br>Faktur</span></td><td><button class="master-icon-btn" data-toast="Edit PBF dibuka (demo)." aria-label="Ubah">✎</button></td></tr>
-      <tr data-search="penta valent"><td><strong>PT Penta Valent</strong></td><td>Jl. Letjen S. Parman Kav. 76,<br>Slipi, Jakarta Barat</td><td>(021) 536–7788 • kontak@pentavalent.co.id</td><td><span class="invoice-count">9 Faktur</span></td><td><button class="master-icon-btn" data-toast="Edit PBF dibuka (demo)." aria-label="Ubah">✎</button></td></tr>
+      {{range .Data.Suppliers}}
+      <tr data-search="{{.SearchText}}">
+        <td><strong>{{.NamaPBF}}</strong></td>
+        <td>{{if .Alamat}}{{.Alamat}}{{else}}—{{end}}</td>
+        <td>{{if .Kontak}}{{.Kontak}}{{else}}—{{end}}</td>
+        <td><span class="invoice-count">{{.JumlahFaktur}}<br>Faktur</span></td>
+        <td><button class="master-icon-btn" type="button" data-open-dialog="supplier-edit-{{.ID}}" aria-label="Ubah PBF">✎</button></td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5">Belum ada PBF. Klik “Tambah PBF” untuk memulai.</td></tr>
+      {{end}}
     </tbody></table></div>
-    <div class="master-pagination"><span>Menampilkan <strong>1–5</strong> dari <strong>5 PBF</strong></span><div><button disabled>‹</button><button class="current">1</button><button disabled>›</button></div></div>
+    <div class="master-pagination"><span>Total <strong>{{len .Data.Suppliers}}</strong> PBF</span></div>
   </section>
 
-  <dialog class="app-dialog" id="medicine-dialog"><form method="dialog" class="dialog-card" data-demo-form data-success="Data obat berhasil divalidasi (demo)."><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Tambah Obat</h2><p>Lengkapi identitas obat yang akan ditambahkan ke data master.</p><label class="field"><span>Kode Obat</span><input class="control" value="OBT-007" required></label><label class="field"><span>Nama Obat</span><input class="control" placeholder="Nama obat dan dosis" required></label><label class="field"><span>Kategori</span><select class="control"><option>Obat Bebas</option><option>Obat Keras</option><option>Suplemen</option></select></label><label class="field"><span>Satuan Dasar</span><input class="control" placeholder="Tablet / Kapsul / Botol" required></label><label class="field"><span>Stok Minimum</span><input class="control" type="number" min="0" required></label><div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" value="save">Simpan</button></div></form></dialog>
-  <dialog class="app-dialog" id="unit-dialog"><form method="dialog" class="dialog-card" data-demo-form data-success="Satuan berhasil divalidasi (demo)."><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Tambah Satuan</h2><label class="field"><span>Nama Satuan</span><input class="control" placeholder="Contoh: Strip" required></label><label class="field"><span>Isi per Satuan Dasar</span><input class="control" type="number" min="1" value="10" required></label><label class="field"><span>Harga Jual</span><input class="control" type="number" min="0" placeholder="5000" required></label><div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" value="save">Simpan</button></div></form></dialog>
-  <dialog class="app-dialog" id="supplier-dialog"><form method="dialog" class="dialog-card" data-demo-form data-success="Data PBF berhasil divalidasi (demo)."><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Tambah PBF</h2><label class="field"><span>Nama PBF</span><input class="control" placeholder="Nama pemasok" required></label><label class="field"><span>Alamat</span><textarea class="control" rows="2" required></textarea></label><label class="field"><span>Kontak</span><input class="control" placeholder="Telepon / email"></label><div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" value="save">Simpan</button></div></form></dialog>
+  <!-- ===================== DIALOG OBAT ===================== -->
+  <datalist id="kategori-list">{{range .Data.Categories}}<option value="{{.}}"></option>{{end}}</datalist>
+
+  {{$of := .Data.ObatForm}}{{$addObat := eq .Data.FormMode "obat-tambah"}}
+  <dialog class="app-dialog" id="medicine-dialog"><form method="post" action="/data-master/obat" class="dialog-card"><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Tambah Obat</h2><p>Lengkapi identitas obat. Satuan dasar dibuat otomatis dengan isi 1.</p>
+    {{if and .Data.Error $addObat}}<p class="master-alert master-alert-error" role="alert">{{.Data.Error}}</p>{{end}}
+    <label class="field"><span>Kode Obat</span><input class="control" name="kode" required minlength="2" maxlength="50" pattern="[A-Za-z0-9._\-]+" placeholder="Contoh: OBT-007" value="{{if $addObat}}{{$of.Kode}}{{end}}"></label>
+    <label class="field"><span>Nama Obat</span><input class="control" name="nama" required maxlength="150" placeholder="Nama obat dan dosis" value="{{if $addObat}}{{$of.Nama}}{{end}}"></label>
+    <label class="field"><span>Kategori</span><input class="control" name="kategori" list="kategori-list" maxlength="100" placeholder="Pilih atau ketik kategori" value="{{if $addObat}}{{$of.Kategori}}{{end}}"></label>
+    <label class="field"><span>Satuan Dasar</span><input class="control" name="satuan_dasar" required maxlength="50" placeholder="Tablet / Kapsul / Botol" value="{{if $addObat}}{{$of.SatuanDasar}}{{end}}"></label>
+    <label class="field"><span>Stok Minimum</span><input class="control" name="stok_minimum" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,3})?" placeholder="0" value="{{if $addObat}}{{$of.StokMinimum}}{{end}}"></label>
+    <label class="field"><span>Harga Jual per Satuan Dasar (Rp)</span><input class="control" name="harga_jual" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="600" value="{{if $addObat}}{{$of.HargaJual}}{{end}}"></label>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div>
+  </form></dialog>
+
+  {{range .Data.Medicines}}
+  {{$isEdit := and (eq $.Data.FormMode "obat-ubah") (eq $.Data.EditID .ID)}}
+  {{$nama := .Nama}}{{$kat := .Kategori}}{{$stok := .StokMinimumInput}}
+  {{if $isEdit}}{{$nama = $.Data.ObatForm.Nama}}{{$kat = $.Data.ObatForm.Kategori}}{{$stok = $.Data.ObatForm.StokMinimum}}{{end}}
+  <dialog class="app-dialog" id="medicine-edit-{{.ID}}"><form method="post" action="/data-master/obat/{{.ID}}/edit" class="dialog-card"><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Ubah Obat</h2>
+    <p>Kode: <strong>{{.Kode}}</strong> • Satuan dasar: <strong>{{.SatuanDasar}}</strong> (tidak dapat diubah)</p>
+    {{if and $isEdit $.Data.Error}}<p class="master-alert master-alert-error" role="alert">{{$.Data.Error}}</p>{{end}}
+    <label class="field"><span>Nama Obat</span><input class="control" name="nama" required maxlength="150" value="{{$nama}}"></label>
+    <label class="field"><span>Kategori</span><input class="control" name="kategori" list="kategori-list" maxlength="100" value="{{$kat}}"></label>
+    <label class="field"><span>Stok Minimum ({{.SatuanDasar}})</span><input class="control" name="stok_minimum" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,3})?" value="{{$stok}}"></label>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div>
+  </form></dialog>
+  {{end}}
+
+  <!-- ===================== DIALOG SATUAN ===================== -->
+  {{if .Data.Selected}}
+  {{$sf := .Data.SatuanForm}}{{$addUnit := eq .Data.FormMode "satuan-tambah"}}
+  <dialog class="app-dialog" id="unit-dialog"><form method="post" action="/data-master/obat/{{.Data.SelectedID}}/satuan" class="dialog-card"><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Tambah Satuan</h2><p>Untuk obat: <strong>{{.Data.Selected.Nama}}</strong> (satuan dasar {{.Data.Selected.SatuanDasar}})</p>
+    {{if and .Data.Error $addUnit}}<p class="master-alert master-alert-error" role="alert">{{.Data.Error}}</p>{{end}}
+    <label class="field"><span>Nama Satuan</span><input class="control" name="nama_satuan" required maxlength="50" placeholder="Contoh: Strip" value="{{if $addUnit}}{{$sf.NamaSatuan}}{{end}}"></label>
+    <label class="field"><span>Isi per Satuan Dasar</span><input class="control" name="isi_per_satuan_dasar" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,3})?" placeholder="10" value="{{if $addUnit}}{{$sf.IsiPerSatuanDasar}}{{end}}"></label>
+    <label class="field"><span>Harga Jual (Rp)</span><input class="control" name="harga_jual" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="5000" value="{{if $addUnit}}{{$sf.HargaJual}}{{end}}"></label>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div>
+  </form></dialog>
+
+  {{range .Data.Units}}
+  {{$isEditU := and (eq $.Data.FormMode "satuan-ubah") (eq $.Data.EditID .ID)}}
+  {{$isi := .IsiInput}}{{$harga := .HargaInput}}
+  {{if $isEditU}}{{$isi = $.Data.SatuanForm.IsiPerSatuanDasar}}{{$harga = $.Data.SatuanForm.HargaJual}}{{end}}
+  <dialog class="app-dialog" id="unit-edit-{{.ID}}"><form method="post" action="/data-master/satuan/{{.ID}}/edit" class="dialog-card"><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Ubah Satuan</h2>
+    <p>Satuan: <strong>{{.NamaSatuan}}</strong> (nama tidak dapat diubah)</p>
+    {{if and $isEditU $.Data.Error}}<p class="master-alert master-alert-error" role="alert">{{$.Data.Error}}</p>{{end}}
+    <label class="field"><span>Isi per Satuan Dasar</span><input class="control" name="isi_per_satuan_dasar" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,3})?" value="{{$isi}}" {{if .IsBase}}readonly title="Satuan dasar selalu berisi 1"{{end}}></label>
+    <label class="field"><span>Harga Jual (Rp)</span><input class="control" name="harga_jual" required inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" value="{{$harga}}"></label>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div>
+  </form></dialog>
+  {{end}}
+  {{end}}
+
+  <!-- ===================== DIALOG PBF ===================== -->
+  {{$pf := .Data.PBFForm}}{{$addPBF := eq .Data.FormMode "pbf-tambah"}}
+  <dialog class="app-dialog" id="supplier-dialog"><form method="post" action="/data-master/pbf" class="dialog-card"><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Tambah PBF</h2>
+    {{if and .Data.Error $addPBF}}<p class="master-alert master-alert-error" role="alert">{{.Data.Error}}</p>{{end}}
+    <label class="field"><span>Nama PBF</span><input class="control" name="nama_pbf" required maxlength="150" placeholder="Nama pemasok" value="{{if $addPBF}}{{$pf.NamaPBF}}{{end}}"></label>
+    <label class="field"><span>Alamat</span><textarea class="control" name="alamat" rows="2" required maxlength="500">{{if $addPBF}}{{$pf.Alamat}}{{end}}</textarea></label>
+    <label class="field"><span>Kontak</span><input class="control" name="kontak" maxlength="50" placeholder="Telepon / email" value="{{if $addPBF}}{{$pf.Kontak}}{{end}}"></label>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div>
+  </form></dialog>
+
+  {{range .Data.Suppliers}}
+  {{$isEditP := and (eq $.Data.FormMode "pbf-ubah") (eq $.Data.EditID .ID)}}
+  {{$nm := .NamaPBF}}{{$al := .Alamat}}{{$kt := .Kontak}}
+  {{if $isEditP}}{{$nm = $.Data.PBFForm.NamaPBF}}{{$al = $.Data.PBFForm.Alamat}}{{$kt = $.Data.PBFForm.Kontak}}{{end}}
+  <dialog class="app-dialog" id="supplier-edit-{{.ID}}"><form method="post" action="/data-master/pbf/{{.ID}}/edit" class="dialog-card"><button type="button" class="dialog-close" aria-label="Tutup" data-close-dialog>×</button><h2>Ubah PBF</h2>
+    {{if and $isEditP $.Data.Error}}<p class="master-alert master-alert-error" role="alert">{{$.Data.Error}}</p>{{end}}
+    <label class="field"><span>Nama PBF</span><input class="control" name="nama_pbf" required maxlength="150" value="{{$nm}}"></label>
+    <label class="field"><span>Alamat</span><textarea class="control" name="alamat" rows="2" required maxlength="500">{{$al}}</textarea></label>
+    <label class="field"><span>Kontak</span><input class="control" name="kontak" maxlength="50" value="{{$kt}}"></label>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit">Simpan Perubahan</button></div>
+  </form></dialog>
+  {{end}}
+
+  {{if .Data.FormMode}}<div id="open-on-load" data-dialog="{{.Data.DialogID}}" hidden></div>{{end}}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var marker = document.getElementById('open-on-load');
+      if (!marker) return;
+      var dialog = document.getElementById(marker.dataset.dialog);
+      if (dialog && dialog.showModal) dialog.showModal();
+    });
+  </script>
 </section>
+{{else}}
+<section class="module-page master-page">
+  <div class="page-heading"><div><h1>Data Master</h1><p>Kelola data obat, satuan, harga jual, dan PBF.</p></div></div>
+  <p>Data master belum dapat ditampilkan.</p>
+</section>
+{{end}}
 {{end}}

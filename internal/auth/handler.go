@@ -95,7 +95,7 @@ func halamanAwal(role string) string {
 	case model.RoleCashier:
 		return "/kasir"
 	case model.RoleWarehouse:
-		return "/cek-stok"
+		return "/penerimaan"
 	default:
 		return "/login"
 	}
