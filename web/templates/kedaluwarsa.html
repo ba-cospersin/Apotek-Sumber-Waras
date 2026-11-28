@@ -1,0 +1,60 @@
+{{define "page-content"}}
+<section class="module-page expiry-page">
+  <div class="page-heading"><div><h1>Obat Kedaluwarsa dan Batch Diblokir</h1><p>Tindak lanjuti stok yang tidak boleh dijual.</p></div></div>
+
+  <div class="expiry-summary-grid">
+    <article class="expiry-summary warning"><div><small>MENDEKATI BATAS JUAL</small><strong><span id="expiry-near">0</span> <span>Batch</span></strong><p>Kedaluwarsa dalam &lt; 30 hari ke depan</p></div><b>⚠</b></article>
+    <article class="expiry-summary danger"><div><small>KEDALUWARSA</small><strong><span id="expiry-expired">0</span> <span>Batch</span></strong><p>Telah melewati batas tanggal kedaluwarsa</p></div><b>!</b></article>
+    <article class="expiry-summary danger"><div><small>BATCH DIBLOKIR</small><strong><span id="expiry-blocked">0</span> <span>Batch</span></strong><p>Penarikan izin edar atau masalah mutu</p></div><b>⊘</b></article>
+  </div>
+
+  <section class="panel expiry-list-panel">
+    <div class="section-title"><div class="expiry-heading"><span class="expiry-red-dot"></span><h2>Daftar Batch</h2></div><span class="muted" id="expiry-list-note">Memuat data...</span></div>
+    <div class="toolbar expiry-toolbar">
+      <label class="search-box"><span>⌕</span><input type="search" id="expiry-search" placeholder="Cari nama obat atau no. batch..." autocomplete="off"></label>
+      <select class="control" id="expiry-status"><option value="BERMASALAH" selected>Batch Bermasalah</option><option value="SEMUA">Semua Batch</option><option value="BOLEH_DIJUAL">Boleh Dijual</option><option value="KEDALUWARSA">Kedaluwarsa</option><option value="MENDEKATI_KEDALUWARSA">Mendekati Batas Jual</option><option value="DIBLOKIR">Batch Diblokir</option></select>
+      <button class="btn btn-primary" type="button" id="expiry-apply">Terapkan</button>
+    </div>
+    <div class="table-wrap expiry-table-wrap"><table class="data-table expiry-main-table" id="expiry-table"><thead><tr><th>Obat</th><th>No. Batch</th><th>Tgl Kedaluwarsa</th><th>Status</th><th>Sisa Stok</th><th>Aksi</th></tr></thead><tbody id="expiry-rows"></tbody></table></div>
+  </section>
+
+  <section class="panel expiry-history-panel">
+    <div class="section-title"><div class="expiry-heading"><span class="history-icon">▤</span><h2>Riwayat Tindak Lanjut</h2></div><span class="muted" id="expiry-history-note">Memuat riwayat...</span></div>
+    <div class="table-wrap"><table class="data-table expiry-history-table"><thead><tr><th>Tanggal</th><th>Obat</th><th>Batch</th><th>Jenis</th><th>Jumlah</th><th>Kompensasi</th><th>Kerugian</th><th>Petugas</th></tr></thead><tbody id="expiry-history"></tbody></table></div>
+  </section>
+
+  <dialog class="app-dialog expiry-treatment-dialog" id="treatment-dialog">
+    <form class="dialog-card" id="treatment-form">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup">×</button>
+      <h2>Tindak Lanjut Stok</h2>
+      <div class="expiry-selected-item">
+        <div><strong id="treatment-item-name">-</strong><small>No. Batch: <span id="treatment-item-batch">-</span></small><small class="expiry-block-meta" id="treatment-block-meta" hidden></small></div>
+        <span class="expiry-status expired" id="treatment-item-status">-</span>
+      </div>
+      <div class="expiry-block-warning" id="treatment-block-warning" hidden>Batch ini belum diblokir. Untuk alasan <strong>Rusak</strong> atau <strong>Penarikan</strong>, blokir batch terlebih dahulu.</div>
+      <label class="field"><span>Lapisan Penerimaan</span><select class="control" id="treatment-layer"></select></label>
+      <label class="field"><span>Jenis Tindakan</span><select class="control" id="treatment-jenis"><option value="PEMUSNAHAN">Pemusnahan</option><option value="RETUR_PBF">Pengembalian ke PBF</option></select></label>
+      <div class="form-grid">
+        <label class="field"><span>Sumber Tindak Lanjut</span><select class="control" id="treatment-sumber"><option value="INTERNAL_APOTEK">Internal Apotek</option><option value="BPOM">BPOM</option><option value="PRODUSEN_PBF">Produsen/PBF</option></select></label>
+        <label class="field"><span>Alasan</span><select class="control" id="treatment-alasan"><option value="KEDALUWARSA">Kedaluwarsa</option><option value="PENARIKAN">Penarikan</option><option value="RUSAK">Rusak</option></select></label>
+        <label class="field"><span>Jumlah (satuan dasar)</span><input class="control" id="treatment-qty" type="number" min="0" step="0.001" value="0"></label>
+        <label class="field"><span>Nilai Kompensasi (Rp)</span><input class="control" id="treatment-compensation" type="number" min="0" value="0"></label>
+      </div>
+      <div class="expiry-loss-estimate"><strong id="treatment-loss">Nilai Kerugian: Rp0</strong><small>Harga beli × jumlah − kompensasi</small></div>
+      <label class="field"><span>Catatan</span><textarea class="control" id="treatment-note" rows="2" placeholder="Tuliskan catatan tindak lanjut (opsional)..."></textarea></label>
+      <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-primary" type="submit" id="treatment-submit">Simpan Tindak Lanjut</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog" id="expiry-block-dialog">
+    <form class="dialog-card" id="expiry-block-form">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup">×</button>
+      <h2>Blokir Batch</h2>
+      <p>Batch yang diblokir tidak dapat digunakan untuk transaksi penjualan.</p>
+      <label class="field"><span>Alasan Pemblokiran</span><textarea class="control" id="expiry-block-reason" rows="3" required></textarea></label>
+      <input type="hidden" id="expiry-block-batch-id">
+      <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Batal</button><button class="btn btn-danger-soft" type="submit">Konfirmasi Blokir</button></div>
+    </form>
+  </dialog>
+</section>
+{{end}}

@@ -3,12 +3,12 @@
 -- Jangan mengubah file yang sudah diterapkan pada database bersama;
 -- tambahkan file seed bernomor baru untuk data tambahan.
 
--- 12. STOCK_OPNAMES: opname batch PAR-A dan CTM mendekati kedaluwarsa.
+-- 12. STOCK_OPNAMES: opname batch PAR-11-2026-01 dan CTM-11-2026-02.
 INSERT INTO stock_opnames
     (id, batch_id, user_id, qty_sistem, qty_fisik, catatan, tanggal)
 VALUES
     (1, 1, 3, 1190, 1189,
-     'Contoh selisih kurang satu tablet pada batch PAR-A.',
+     'Contoh selisih kurang satu tablet pada batch PAR-11-2026-01.',
      DATE_SUB(NOW(), INTERVAL 1 DAY)),
     (2, 8, 3, 45, 44,
      'Contoh selisih kurang satu tablet pada batch CTM mendekati kedaluwarsa.',

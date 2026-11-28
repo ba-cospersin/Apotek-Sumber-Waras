@@ -6,8 +6,8 @@
 -- 2. SUPPLIERS: nama PBF fiktif.
 INSERT INTO suppliers (id, nama_pbf, alamat, kontak)
 VALUES
-    (1, 'PT Sehat Farma Distribusi (DUMMY)', 'Jl. Industri Sehat No. 10, Semarang', '024-555-0101'),
-    (2, 'PT Medika Sentosa Abadi (DUMMY)', 'Jl. Niaga Medika No. 25, Semarang', '024-555-0202');
+    (1, 'PT Sehat Farma Distribusi', 'Jl. Industri Sehat No. 10, Semarang', '024-555-0101'),
+    (2, 'PT Medika Sentosa Abadi', 'Jl. Niaga Medika No. 25, Semarang', '024-555-0202');
 
 -- 3. MEDICINES: stok tidak disimpan di tabel ini.
 INSERT INTO medicines

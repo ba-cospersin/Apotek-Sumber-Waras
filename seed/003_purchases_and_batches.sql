@@ -14,21 +14,24 @@ VALUES
 
 -- 6. BATCHES: ada batch aktif, batch mendekati kedaluwarsa, dan batch diblokir.
 -- Tanggal dibuat relatif terhadap tanggal seed dijalankan agar skenario tetap relevan.
+-- Format nomor batch dummy: KODE-BULAN-TAHUN-URUT, memakai bulan/tahun kedaluwarsa.
+-- Contoh: batch yang kedaluwarsa Januari 2028 menjadi PAR-01-2028-01.
+-- Pada data nyata, nomor batch harus mengikuti nomor yang tercetak pada kemasan.
 INSERT INTO batches
-    (id, medicine_id, no_batch, tgl_kadaluarsa, status_batch, alasan_blokir, tanggal_blokir)
+    (id, medicine_id, no_batch, tgl_kadaluarsa, status_batch, alasan_blokir, tanggal_blokir, diblokir_oleh)
 VALUES
-    (1, 1, 'PAR-A-1026', DATE_ADD(CURDATE(), INTERVAL 420 DAY), 'AKTIF', NULL, NULL),
-    (2, 2, 'AMX-A-1026', DATE_ADD(CURDATE(), INTERVAL 240 DAY), 'AKTIF', NULL, NULL),
-    (3, 3, 'CTM-A-1026', DATE_ADD(CURDATE(), INTERVAL 550 DAY), 'AKTIF', NULL, NULL),
-    (4, 1, 'PAR-B-1026', DATE_ADD(CURDATE(), INTERVAL 600 DAY), 'AKTIF', NULL, NULL),
-    (5, 4, 'ORS-A-1026', DATE_ADD(CURDATE(), INTERVAL 365 DAY), 'AKTIF', NULL, NULL),
-    (6, 5, 'VTC-A-1026', DATE_ADD(CURDATE(), INTERVAL 500 DAY), 'AKTIF', NULL, NULL),
-    (7, 6, 'SIR-A-1026', DATE_ADD(CURDATE(), INTERVAL 300 DAY), 'AKTIF', NULL, NULL),
-    (8, 3, 'CTM-NEAR-EXP', DATE_ADD(CURDATE(), INTERVAL 20 DAY), 'AKTIF', NULL, NULL),
-    (9, 2, 'AMX-BLOCK-01', DATE_ADD(CURDATE(), INTERVAL 450 DAY), 'DIBLOKIR', 'Contoh batch penarikan untuk pengujian.', NOW());
+    (1, 1, CONCAT('PAR-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 420 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 420 DAY), 'AKTIF', NULL, NULL, NULL),
+    (2, 2, CONCAT('AMX-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 240 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 240 DAY), 'AKTIF', NULL, NULL, NULL),
+    (3, 3, CONCAT('CTM-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 550 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 550 DAY), 'AKTIF', NULL, NULL, NULL),
+    (4, 1, CONCAT('PAR-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 600 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 600 DAY), 'AKTIF', NULL, NULL, NULL),
+    (5, 4, CONCAT('ORS-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 365 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 365 DAY), 'AKTIF', NULL, NULL, NULL),
+    (6, 5, CONCAT('VTC-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 500 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 500 DAY), 'AKTIF', NULL, NULL, NULL),
+    (7, 6, CONCAT('SIR-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 300 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 300 DAY), 'AKTIF', NULL, NULL, NULL),
+    (8, 3, CONCAT('CTM-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 20 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 20 DAY), 'AKTIF', NULL, NULL, NULL),
+    (9, 2, CONCAT('AMX-', DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 450 DAY), '%m-%Y'), '-01'), DATE_ADD(CURDATE(), INTERVAL 450 DAY), 'DIBLOKIR', 'Contoh batch penarikan untuk pengujian.', NOW(), 3);
 
 -- 7. BATCH_RECEIPTS: setiap baris adalah satu lapisan penerimaan.
--- Batch PAR-A (id 1) sengaja diterima dua kali dengan harga beli berbeda.
+-- Batch PAR-11-2026-01 (id 1) sengaja diterima dua kali dengan harga beli berbeda.
 -- qty_sisa sudah mencerminkan transaksi, retur layak jual, disposal, dan opname di bawah.
 INSERT INTO batch_receipts
     (id, batch_id, purchase_id, qty_diterima, qty_sisa, harga_beli_per_dasar, tanggal_terima)

@@ -1,0 +1,43 @@
+{{define "page-content"}}
+<section class="module-page batch-page">
+  <div class="page-heading"><div><h1>Cek Stok &amp; Penelusuran Batch</h1><p>Pantau stok per batch fisik beserta rincian lapisan penerimaannya.</p></div></div>
+
+  <section class="panel batch-filter-panel">
+    <div class="section-title batch-section-title"><div><span class="section-icon" aria-hidden="true">⌕</span><h2>Filter / Pencarian</h2></div></div>
+    <div class="batch-filter-grid">
+      <label class="field"><span>Pencarian Obat atau Nomor Batch</span><div class="batch-search"><span aria-hidden="true">⌕</span><input type="search" id="batch-search-input" placeholder="Cari nama obat atau nomor batch..." autocomplete="off"></div></label>
+      <label class="field"><span>Status Batch</span><select class="control" id="batch-status-filter"><option value="">Semua Status</option><option value="BOLEH_DIJUAL">Boleh Dijual</option><option value="MENDEKATI_KEDALUWARSA">Mendekati ED</option><option value="KEDALUWARSA">Kedaluwarsa</option><option value="DIBLOKIR">Diblokir</option></select></label>
+      <button class="btn btn-primary" type="button" id="batch-apply-filter">Terapkan</button>
+    </div>
+  </section>
+
+  <section class="panel batch-list-panel">
+    <div class="section-title batch-section-title"><div><span class="section-icon" aria-hidden="true">▤</span><h2>Stok per Batch</h2></div><span class="muted" id="batch-summary-text">Memuat ringkasan...</span></div>
+    <div class="table-wrap batch-main-table-wrap">
+      <table class="data-table batch-main-table" id="batch-table">
+        <thead><tr><th>#</th><th>Obat</th><th>No. Batch</th><th>Tgl Kedaluwarsa</th><th>Status</th><th>Total Stok</th><th>Stok Boleh Dijual</th><th></th></tr></thead>
+        <tbody id="batch-rows"></tbody>
+      </table>
+    </div>
+    <div class="batch-pagination"><span id="batch-list-note">-</span></div>
+  </section>
+
+  <dialog class="batch-drawer-dialog" id="batch-detail-dialog">
+    <div class="batch-drawer">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup">×</button>
+      <span class="eyebrow">PENELUSURAN BATCH</span>
+      <h2>Detail Batch</h2>
+      <div class="drawer-product"><strong id="batch-detail-name">-</strong><small id="batch-detail-code">-</small><span id="batch-detail-status"></span></div>
+      <div class="drawer-facts">
+        <div><small>No. Batch</small><strong id="batch-detail-no">-</strong></div>
+        <div><small>Kedaluwarsa</small><strong id="batch-detail-expiry">-</strong></div>
+        <div><small>Total Stok</small><strong id="batch-detail-total">-</strong></div>
+        <div><small>Stok Boleh Dijual</small><strong id="batch-detail-sellable" class="green-text">-</strong></div>
+      </div>
+      <div class="drawer-block-info" id="batch-detail-block-info" hidden></div>
+      <h3>Riwayat Lapisan Penerimaan</h3>
+      <div id="batch-detail-layers"></div>
+    </div>
+  </dialog>
+</section>
+{{end}}

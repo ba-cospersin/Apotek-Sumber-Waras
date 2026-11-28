@@ -1,0 +1,54 @@
+{{define "page-content"}}
+<section class="module-page receiving-page">
+  <div class="page-heading"><div><h1>Penerimaan Barang dari PBF</h1><p>Catat faktur dan setiap lapisan penerimaan berdasarkan batch.</p></div></div>
+  <form id="receiving-form" class="receiving-form">
+    <section class="panel receiving-invoice-panel">
+      <div class="section-title receiving-title"><div><span class="section-icon" aria-hidden="true">+</span><div><h2>Informasi Faktur</h2><p>Masukkan data faktur dari PBF.</p></div></div></div>
+      <div class="receiving-invoice-grid">
+        <label class="field"><span>PBF</span><select class="control" id="receiving-supplier" required></select></label>
+        <label class="field"><span>No. Invoice</span><input class="control" id="receiving-invoice" required autocomplete="off"></label>
+        <label class="field"><span>Tanggal Invoice</span><input class="control" type="date" id="receiving-invoice-date" required></label>
+        <label class="field"><span>Tanggal Penerimaan</span><input class="control" type="date" id="receiving-date" required></label>
+        <label class="field"><span>Total Nilai Item (Rp)</span><input class="control" id="receiving-invoice-total" readonly value="Rp0"></label>
+      </div>
+    </section>
+
+    <section class="panel receiving-items-panel">
+      <div class="section-title receiving-title"><div><span class="section-icon" aria-hidden="true">+</span><div><h2>Item Diterima</h2><p>Setiap baris dicatat sebagai lapisan penerimaan pada batch fisik terkait.</p></div></div><span class="count-tag" id="receiving-row-count">0 Item</span></div>
+      <div class="table-wrap receiving-table-wrap">
+        <table class="data-table receiving-table" id="receiving-table">
+          <colgroup>
+            <col style="width:26%">
+            <col style="width:15%">
+            <col style="width:13%">
+            <col style="width:9%">
+            <col style="width:6%">
+            <col style="width:9%">
+            <col style="width:9%">
+            <col style="width:7%">
+            <col style="width:6%">
+          </colgroup>
+          <thead><tr><th>Obat</th><th>No. Batch</th><th>Tanggal ED</th><th>Satuan</th><th>Qty</th><th>Harga / Satuan</th><th>Total (Satuan Dasar)</th><th>Harga per Satuan Dasar</th><th>Aksi</th></tr></thead>
+          <tbody id="receiving-rows"></tbody>
+        </table>
+      </div>
+      <div id="receiving-error" class="return-search-error" hidden></div>
+      <div class="receiving-add-row"><button type="button" class="btn btn-outline btn-sm" id="receiving-add-row">+ Tambah Baris</button></div>
+      <div class="receiving-footer"><div><small>Total nilai item (estimasi)</small><strong id="receiving-total-display">Rp0</strong></div><button class="btn btn-primary" type="submit">Simpan Penerimaan</button></div>
+    </section>
+  </form>
+
+  <section class="panel receiving-history-panel">
+    <div class="section-title receiving-title"><div><span class="section-icon" aria-hidden="true">▤</span><div><h2>Riwayat Penerimaan</h2><p>Daftar penerimaan barang yang telah dicatat.</p></div></div><span class="muted" id="receiving-history-note">Memuat data...</span></div>
+    <div class="table-wrap"><table class="data-table receiving-history-table"><thead><tr><th>No. Invoice</th><th>Tanggal Faktur</th><th>PBF</th><th>Jumlah Item</th><th>Total Invoice</th><th>Dicatat Oleh</th><th>Aksi</th></tr></thead><tbody id="receiving-history"></tbody></table></div>
+  </section>
+
+  <dialog class="app-dialog" id="receiving-detail-dialog">
+    <div class="dialog-card">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup">×</button>
+      <h2>Detail Penerimaan</h2>
+      <div id="receiving-detail-body"></div>
+    </div>
+  </dialog>
+</section>
+{{end}}

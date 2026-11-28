@@ -1,0 +1,89 @@
+{{define "page-content"}}
+{{if .Data}}
+<section class="dashboard-page">
+    <div class="page-heading">
+        <div>
+            <h1>Dashboard Manajemen Stok &amp; FEFO</h1>
+            <p>Ringkasan perputaran obat, kedaluwarsa batch, dan performa apotek per {{.Data.TanggalPanjang}}</p>
+        </div>
+    </div>
+
+    <section class="kpi-grid" aria-label="Ringkasan kondisi apotek">
+        <article class="kpi-card"><div class="kpi-top"><span>Stok Boleh<br>Dijual</span><span class="kpi-icon coral">▣</span></div><div class="kpi-value">{{.Data.KPI.StokBolehDijual}} <small>unit</small></div><span class="status-pill {{.Data.KPI.StokBolehClass}}">{{.Data.KPI.StokBolehStatus}}</span></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Stok<br>Minimum</span><span class="kpi-icon amber">♧</span></div><div class="kpi-value">{{.Data.KPI.StokMinimum}} <small>obat</small></div><span class="status-pill {{.Data.KPI.StokMinimumClass}}">{{.Data.KPI.StokMinimumStatus}}</span></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Batch<br>Mendekati ED</span><span class="kpi-icon peach">♙</span></div><div class="kpi-value">{{.Data.KPI.BatchMendekati}} <small>batch</small></div><span class="status-pill {{.Data.KPI.BatchMendekatiClass}}">{{.Data.KPI.BatchMendekatiStatus}}</span></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Batch<br>Diblokir</span><span class="kpi-icon red">⊘</span></div><div class="kpi-value">{{.Data.KPI.BatchDiblokir}} <small>batch</small></div><span class="status-pill {{.Data.KPI.BatchDiblokirClass}}">{{.Data.KPI.BatchDiblokirStatus}}</span></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Laba Kotor<br>Bulan Ini</span><span class="kpi-icon green">↗</span></div><div class="kpi-value money positive">{{.Data.KPI.LabaKotor}}</div><span class="kpi-trend {{.Data.KPI.LabaGrowthClass}}">{{.Data.KPI.LabaGrowth}}</span></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Kerugian<br>Bulan Ini</span><span class="kpi-icon red">⌁</span></div><div class="kpi-value money negative">{{.Data.KPI.Kerugian}}</div><span class="kpi-caption">Kerugian rusak/ED</span></article>
+    </section>
+
+    <section class="overview-grid">
+        <article class="panel sales-panel">
+            <div class="panel-heading"><div><h2>Penjualan &amp; Laba Kotor 7 Hari Terakhir</h2><p>Periode {{.Data.Chart.Period}}</p></div><div class="chart-legend"><span><i class="legend-bar"></i>Penjualan</span><span><i class="legend-dot"></i>Laba Kotor</span></div></div>
+            <div class="sales-chart" role="img" aria-label="Grafik penjualan dan laba kotor selama tujuh hari">
+                <svg viewBox="0 0 650 230" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="0" y1="38" x2="650" y2="38" class="chart-gridline"/><line x1="0" y1="105" x2="650" y2="105" class="chart-gridline"/><line x1="0" y1="172" x2="650" y2="172" class="chart-gridline"/>
+                    {{range .Data.Chart.Bars}}<rect x="{{.X}}" y="{{.Y}}" width="38" height="{{.H}}" rx="7" class="chart-bar{{if .Today}} chart-bar-today{{end}}"/>{{end}}
+                    <polyline points="{{.Data.Chart.Points}}" class="chart-line"/>{{range .Data.Chart.PointList}}<circle cx="{{.X}}" cy="{{.Y}}" r="{{.R}}" class="chart-point{{if .Today}} chart-point-today{{end}}"/>{{end}}
+                </svg>
+                <div class="chart-axis">{{range .Data.Chart.Labels}}{{if .Today}}<strong>{{.Text}}</strong>{{else}}<span>{{.Text}}</span>{{end}}{{end}}</div>
+            </div>
+            <div class="sales-summary"><div><span>Total Penjualan 7 Hari</span><strong>{{.Data.Chart.TotalPenjualan}}</strong></div><div><span>Total Laba Kotor 7 Hari</span><strong class="positive">{{.Data.Chart.TotalLaba}}</strong></div><div><span>Rata-rata Margin</span><strong>{{.Data.Chart.Margin}}</strong></div></div>
+        </article>
+
+        <article class="panel composition-panel">
+            <div class="panel-heading"><div><h2>Komposisi Status Stok</h2><p>Distribusi kondisi stok farmasi aktif</p></div></div>
+            <div class="stock-progress-title"><strong>Sebaran Proporsi Stok</strong><strong>{{.Data.Composition.TotalPct}} Terpetakan</strong></div>
+            <div class="stock-progress" aria-label="Proporsi stok per status jual"><span class="stock-sell" style="width:{{.Data.Composition.SellWidth}}%"></span><span class="stock-near" style="width:{{.Data.Composition.NearWidth}}%"></span><span class="stock-blocked" style="width:{{.Data.Composition.BlockedWidth}}%"></span><span class="stock-expired" style="width:{{.Data.Composition.ExpiredWidth}}%"></span></div>
+            <div class="stock-percent" style="width:{{.Data.Composition.SellWidth}}%">{{.Data.Composition.SellPct}}</div>
+            <div class="stock-legend">
+                <div><i class="swatch sell"></i><span>Boleh Dijual</span><strong>{{.Data.Composition.SellValue}} unit <small>({{.Data.Composition.SellPct}})</small></strong></div>
+                <div><i class="swatch near"></i><span>Mendekati ED</span><strong>{{.Data.Composition.NearValue}} unit <small>({{.Data.Composition.NearPct}})</small></strong></div>
+                <div><i class="swatch blocked"></i><span>Diblokir</span><strong>{{.Data.Composition.BlockedValue}} unit <small>({{.Data.Composition.BlockedPct}})</small></strong></div>
+                <div><i class="swatch expired"></i><span>Kedaluwarsa</span><strong>{{.Data.Composition.ExpiredValue}} unit <small>({{.Data.Composition.ExpiredPct}})</small></strong></div>
+            </div>
+            <div class="stock-total"><span>Total stok semua status:</span><strong>{{.Data.Composition.Total}} unit</strong></div>
+        </article>
+    </section>
+
+    <section class="tables-grid">
+        <article class="panel table-panel">
+            <div class="panel-heading"><div><h2>Peringatan yang Perlu Ditindaklanjuti</h2></div><a class="text-action" href="{{index .Routes "kedaluwarsa"}}"><span class="issue-count">{{.Data.AlertCount}} isu</span> Lihat Semua ›</a></div>
+            <div class="table-scroll"><table><thead><tr><th>Obat / Produk</th><th>Jenis Peringatan &amp; Detail</th><th>Aksi</th></tr></thead><tbody>
+                {{range .Data.Alerts}}<tr><td><strong>{{.Title}}</strong><small>{{.Sub}}</small></td><td><span class="alert-type {{.BadgeClass}}">{{.BadgeText}}</span><small>{{.Detail}}</small></td><td><a class="outline-button" href="{{.Link}}">Lihat</a></td></tr>{{else}}<tr><td colspan="3" class="muted">Tidak ada peringatan saat ini.</td></tr>{{end}}
+            </tbody></table></div>
+        </article>
+
+        <article class="panel table-panel">
+            <div class="panel-heading"><div><h2>Batch Mendekati Kedaluwarsa</h2><p>Berdasarkan acuan tanggal hari ini: {{.Data.TanggalPanjang}}</p></div><a class="text-action" href="{{index .Routes "kedaluwarsa"}}">Cek Kalender ED ›</a></div>
+            <div class="table-scroll"><table><thead><tr><th>Obat</th><th>No. Batch</th><th>Sisa Stok</th><th>Tgl ED</th><th>Status</th></tr></thead><tbody>
+                {{range .Data.NearBatches}}<tr><td><strong>{{.Nama}}</strong></td><td class="muted-cell">{{.NoBatch}}</td><td>{{.Stok}}</td><td class="{{.EDClass}}">{{.ED}}</td><td><span class="status-pill {{.StatusClass}}">{{.Status}}</span></td></tr>{{else}}<tr><td colspan="5" class="muted">Tidak ada batch bermasalah.</td></tr>{{end}}
+            </tbody></table></div>
+        </article>
+    </section>
+
+    <section class="bottom-grid">
+        <article class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Aktivitas Terbaru</h2><p>Log real-time transaksi dan pergerakan stok farmasi</p></div><span class="sync-badge">● Sinkron Otomatis</span></div>
+            <div class="activity-list">
+                {{range .Data.Activities}}<div class="activity-item"><span class="activity-icon {{.IconClass}}">{{.Icon}}</span><div><div class="activity-title"><strong>{{.Title}}</strong><time>{{.Time}}</time></div><p>{{.Detail}}</p><small>{{.Actor}}</small></div></div>{{else}}<div class="activity-item"><div><p>Belum ada aktivitas.</p></div></div>{{end}}
+            </div>
+            <a class="panel-bottom-link" href="{{index .Routes "laporan"}}">Buka Semua Riwayat Aktivitas →</a>
+        </article>
+
+        <article class="panel opname-panel">
+            <div class="panel-heading"><div><h2>Hasil Stock Opname Terakhir</h2><p>Laporan rekonsiliasi stok fisik apotek</p></div><span class="success-check">✓</span></div>
+            <div class="opname-summary">
+                <div><span>Tanggal Pelaksanaan</span><strong>{{.Data.Opname.Tanggal}}</strong></div>
+                <div><span>Pelaksana</span><strong>{{.Data.Opname.Pelaksana}}</strong></div>
+                <div><span>Jumlah Batch Dihitung</span><strong>{{.Data.Opname.JumlahBatch}} <small>({{.Data.Opname.JumlahLapisan}})</small></strong></div>
+                <div><span>Selisih Stok</span><strong class="{{.Data.Opname.SelisihClass}}">{{.Data.Opname.Selisih}}</strong></div>
+                <div><span>Status Validasi</span><strong class="{{.Data.Opname.StatusClass}}">{{.Data.Opname.Status}}</strong></div>
+            </div>
+            <div class="opname-note"><strong>ⓘ Catatan Pemeriksaan Apoteker</strong><p>{{.Data.Opname.Catatan}}</p></div>
+            <div class="opname-footer"><span>Jadwal Opname Berikutnya: {{.Data.Opname.Jadwal}}</span><a class="outline-button" href="{{index .Routes "stock_opname"}}">Lihat Stock Opname</a></div>
+        </article>
+    </section>
+</section>
+{{end}}
+{{end}}
